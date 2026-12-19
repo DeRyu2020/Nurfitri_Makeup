@@ -1455,15 +1455,37 @@
     document.getElementById('klienAlamat').value = k.Alamat;
     document.getElementById('klienWa').value = k.No_Whatsapp;
 
-    if (k.Tanggal_Acara) {
-        const tglString = String(k.Tanggal_Acara);
-        document.getElementById('klienTanggal').value = tglString.substring(0, 10);
-    } else {
-        document.getElementById('klienTanggal').value = '';
-    }
+    // Input type=date hanya menerima format ISO yyyy-MM-dd.
+    // Data lama bisa berupa yyyy-MM-dd, dd/MM/yyyy, atau dd-MM-yyyy.
+    // Gunakan normalisasi yang sama dengan filter/tampilan tanggal agar nilai
+    // tanggal acara klien selalu muncul kembali saat form edit dibuka.
+    const tanggalAcara = parseLocalDate(k.Tanggal_Acara);
+    document.getElementById('klienTanggal').value = tanggalAcara ? isoLocalDate(tanggalAcara) : '';
 
-    document.getElementById('klienJamMulai').value = k.Jam_Mulai || '';
-    document.getElementById('klienJamSelesai').value = k.Jam_Selesai || '';
+    // Input type=time hanya menerima HH:mm. Data dari Sheets bisa berupa
+    // teks jam, angka pecahan waktu, atau representasi tanggal/waktu.
+    const normalisasiJamInput = (value) => {
+        if (value === null || value === undefined || value === '') return '';
+        if (typeof value === 'number' && isFinite(value)) {
+            const totalMenit = Math.round((((value % 1) + 1) % 1) * 24 * 60) % (24 * 60);
+            return String(Math.floor(totalMenit / 60)).padStart(2, '0') + ':' + String(totalMenit % 60).padStart(2, '0');
+        }
+        const s = String(value).trim();
+        let m = s.match(/(?:^|T|\s)(\d{1,2})[:.](\d{2})(?::(\d{2}))?/);
+        if (m) return String(Math.min(23, Number(m[1]))).padStart(2, '0') + ':' + m[2];
+        // Cadangan untuk nilai tanggal yang dikirim sebagai string ISO.
+        m = s.match(/T(\d{2}):(\d{2})/);
+        if (m) return m[1] + ':' + m[2];
+        return '';
+    };
+    const ambilNilaiJam = (obj, namaKolom) => {
+        if (obj[namaKolom] !== undefined) return obj[namaKolom];
+        const target = namaKolom.toLowerCase().replace(/[^a-z]/g, '');
+        const key = Object.keys(obj).find(kolom => kolom.toLowerCase().replace(/[^a-z]/g, '') === target);
+        return key ? obj[key] : '';
+    };
+    document.getElementById('klienJamMulai').value = normalisasiJamInput(ambilNilaiJam(k, 'Jam_Mulai'));
+    document.getElementById('klienJamSelesai').value = normalisasiJamInput(ambilNilaiJam(k, 'Jam_Selesai'));
     document.getElementById('klienPaket').value = k.Paket;
     document.getElementById('klienHarga').value = k.Harga;
     document.getElementById('klienTransport').value = k.Transport;
