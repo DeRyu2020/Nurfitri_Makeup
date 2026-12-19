@@ -282,7 +282,13 @@
         .payment-summary { background:#f8f5fc; border:1px solid #eee7f8; border-radius:12px; padding:12px; }
         @media(max-width:767px){ .calendar-day{min-height:65px;padding:4px}.calendar-event-chip{font-size:.6rem;padding:2px}.dashboard-kpi .kpi-value{font-size:1.15rem} }
 
-    </style>
+    
+        .payment-history-list{font-size:.82rem;line-height:1.45;padding-left:.15rem}
+        .payment-history-item{display:flex;justify-content:space-between;gap:.75rem;padding:.25rem .45rem;border-left:2px solid #dbe4f0;margin:.2rem 0;background:#f8fafc;border-radius:0 .35rem .35rem 0}
+        .payment-history-item .history-label{color:#64748b;min-width:0}
+        .payment-history-item .history-amount{font-weight:600;white-space:nowrap;color:#334155}
+        .payment-history-empty{font-size:.8rem;color:#94a3b8;padding:.15rem .4rem}
+</style>
 </head>
 <body>
 
@@ -395,9 +401,9 @@
                 
                 
                 <div class="tab-pane fade show active" id="dashboard-pane" role="tabpanel">
-                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
                         <div><h4 class="mb-1">Dashboard</h4><div class="text-muted small">Ringkasan operasional dan keuangan Nurfitri Makeup</div></div>
-                        <button class="btn btn-sm btn-outline-primary mt-2" onclick="fetchSemuaData()"><i class="fa-solid fa-rotate me-1"></i>Perbarui Data</button>
+                        <div class="d-flex flex-wrap gap-2 align-items-center"><select id="dashFilterBulan" class="form-select form-select-sm" style="min-width:145px" onchange="renderDashboard()"><option value="">Semua Bulan</option></select><select id="dashFilterTahun" class="form-select form-select-sm" style="min-width:110px" onchange="renderDashboard()"></select><button class="btn btn-sm btn-outline-primary mt-2" onclick="fetchSemuaData()"><i class="fa-solid fa-rotate me-1"></i>Perbarui Data</button></div>
                     </div>
                     <div class="row g-3 mb-3">
                         <div class="col-6 col-xl-3"><div class="card dashboard-kpi p-3"><div class="kpi-label"><i class="fa-solid fa-users me-1"></i>Total Klien</div><div class="kpi-value" id="dashTotalKlien">0</div><div class="small text-muted">Seluruh data klien</div></div></div>
@@ -418,9 +424,14 @@
 
                 <div class="tab-pane fade" id="pembayaran-pane" role="tabpanel">
                     <div class="mb-3"><h4 class="mb-1">Manajemen Pembayaran</h4><div class="text-muted small">Catat DP, cicilan, dan pelunasan; setiap transaksi tersimpan sebagai riwayat.</div></div>
-                    <div class="row g-3">
-                        <div class="col-lg-4">
-                            <div class="card"><div class="card-header bg-primary text-white" id="paymentFormHeader">Catat Pembayaran</div><div class="card-body">
+                    <div class="row g-3 align-items-start">
+                        <div class="col-lg-6">
+                            <div class="card h-100"><div class="card-header bg-primary text-white" id="paymentFormHeader">Catat Pembayaran</div><div class="card-body">
+                                <div class="row g-2 mb-2" id="paymentClientPeriodFilters">
+                                    <div class="col-7"><label class="form-label">Bulan Acara</label><select class="form-select" id="paymentClientFilterBulan" onchange="refreshPaymentClientOptions()"><option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option><option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option><option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option></select></div>
+                                    <div class="col-5"><label class="form-label">Tahun</label><select class="form-select" id="paymentClientFilterTahun" onchange="refreshPaymentClientOptions()"></select></div>
+                                    <div class="col-12"><div class="form-text">Daftar klien hanya menampilkan acara pada bulan dan tahun terpilih.</div></div>
+                                </div>
                                 <form id="paymentForm">
                                     <input type="hidden" id="paymentId">
                                     <div class="mb-2"><label class="form-label">Klien</label><select class="form-select" id="paymentClient" required><option value="">Pilih klien</option></select></div>
@@ -434,16 +445,23 @@
                                     <div class="d-grid gap-2"><button type="submit" class="btn btn-primary" id="btnSavePayment">Simpan Pembayaran</button><button type="button" class="btn btn-outline-secondary btn-sm" onclick="resetPaymentForm()">Batal / Reset</button></div>
                                 </form>
                             </div></div>
-                            <div class="payment-summary">
-                                <div class="small text-muted mb-1">Ringkasan klien terpilih</div>
-                                <div class="d-flex justify-content-between"><span>Total tagihan</span><strong id="paymentBillTotal">Rp 0</strong></div>
-                                <div class="d-flex justify-content-between"><span>Sudah dibayar</span><strong class="text-success" id="paymentBillPaid">Rp 0</strong></div>
-                                <div class="d-flex justify-content-between"><span>Sisa tagihan</span><strong class="text-danger" id="paymentBillRemain">Rp 0</strong></div>
-                            </div>
                         </div>
-                        <div class="col-lg-8">
-                            <div class="card"><div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2"><strong>Riwayat Transaksi</strong><select id="paymentFilterClient" class="form-select form-select-sm" style="max-width:240px" onchange="renderPayments()"><option value="">Semua Klien</option></select></div>
-                                <div class="table-responsive"><table class="table table-hover table-sm align-middle mb-0"><thead class="table-light"><tr><th>Tanggal</th><th>Klien</th><th>Jenis</th><th>Metode</th><th>Nominal</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody id="paymentTableBody"><tr><td colspan="7" class="text-center text-muted p-4">Belum ada transaksi.</td></tr></tbody></table></div>
+                        <div class="col-lg-6">
+                            <div class="card h-100 border-primary-subtle">
+                                <div class="card-header bg-white"><strong><i class="fa-solid fa-file-invoice-dollar me-2 text-primary"></i>Rincian Tagihan Klien Terpilih</strong></div>
+                                <div class="card-body payment-summary">
+                                    <div class="d-flex justify-content-between align-items-start gap-3 mb-2"><span class="text-muted">Paket</span><strong class="text-end" id="paymentBillPackage">-</strong></div>
+                                    <div class="d-flex justify-content-between mb-2"><span>Harga paket</span><strong id="paymentBillPrice">Rp 0</strong></div>
+                                    <div class="d-flex justify-content-between mb-2"><span>Transport</span><strong id="paymentBillTransport">Rp 0</strong></div>
+                                    <div class="d-flex justify-content-between mb-1"><span>DP Awal</span><strong id="paymentBillDP">Rp 0</strong></div>
+                                    <div id="paymentBillDPHistory" class="payment-history-list mb-3"><div class="small text-muted">Belum ada riwayat DP Awal.</div></div>
+                                    <hr class="my-3">
+                                    <div class="d-flex justify-content-between mb-2"><span>Total tagihan</span><strong id="paymentBillTotal">Rp 0</strong></div>
+                                    <div class="d-flex justify-content-between mb-1"><span>Total dibayar</span><strong class="text-success" id="paymentBillPaid">Rp 0</strong></div>
+                                    <div id="paymentBillPaidHistory" class="payment-history-list mb-3"><div class="small text-muted">Belum ada riwayat pembayaran.</div></div>
+                                    <div class="d-flex justify-content-between"><span>Sisa tagihan</span><strong class="text-danger" id="paymentBillRemain">Rp 0</strong></div>
+                                    <div class="small text-muted mt-3">Rincian dan riwayat pembayaran diperbarui otomatis saat klien dipilih atau pembayaran berhasil disimpan.</div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -584,10 +602,9 @@
                                     <table class="table table-hover align-middle mb-0">
                                         <thead class="table-light">
                                             <tr>
-                                                <th>Nama Klien</th>
-                                                <th>Tanggal</th>
-                                                <th>Paket</th>
-                                                <th>Sisa Bayar</th>
+                                                <th>Klien & Paket</th>
+                                                <th>Tanggal Acara</th>
+                                                <th>Status Pembayaran, Attire & Penugasan</th>
                                                 <th class="text-center">Aksi</th>
                                             </tr>
                                         </thead>
@@ -1132,7 +1149,7 @@
         }
 
         // AMBUL DATA DARI DATABASE GOOGLE SHEETS
-        function fetchSemuaData() {
+        function fetchSemuaData(preservePaymentClientId) {
             showLoading(true);
             fetch(`${urlGAS}?action=readAll`)
                 .then(res => res.json())
@@ -1151,6 +1168,13 @@
                     renderTimTable();
                     resetTimPageAndRender();
                     refreshPaymentClientOptions();
+                    fillPeriodFilters();
+                    if(preservePaymentClientId){
+                        setPaymentClientPeriodFromClient(preservePaymentClientId);
+                        const paymentClientEl=document.getElementById('paymentClient');
+                        if(paymentClientEl) paymentClientEl.value=String(preservePaymentClientId);
+                        updatePaymentClientSummary();
+                    }
                     renderDashboard();
                     renderPayments();
                     renderCalendar();
@@ -1170,6 +1194,23 @@
             renderKlienTable();
         }
 
+        // Tahun filter dibuat dari tanggal acara yang benar-benar tersedia.
+        // Ini mencegah tahun baru tidak bisa dipilih karena opsi lama ditulis manual.
+        function refreshKlienYearOptions() {
+            const select = document.getElementById('filterKlienTahun');
+            if (!select) return;
+            const previous = select.value;
+            const years = [...new Set((appState.klien || []).map(k => {
+                const d = parseLocalDate(k.Tanggal_Acara);
+                return d && !isNaN(d.getTime()) ? String(d.getFullYear()) : '';
+            }).filter(Boolean))].sort((a, b) => Number(a) - Number(b));
+            const currentYear = String(new Date().getFullYear());
+            if (!years.includes(currentYear)) years.push(currentYear);
+            years.sort((a, b) => Number(a) - Number(b));
+            select.innerHTML = '<option value="">Semua Tahun</option>' + years.map(y => `<option value="${y}">${y}</option>`).join('');
+            if (previous && years.includes(previous)) select.value = previous;
+        }
+
        function renderKlienTable() {
     const tbody = document.getElementById('klienTableBody');
     const pengingatContainer = document.getElementById('klienPengingatContainer');
@@ -1177,30 +1218,32 @@
     const buttonsContainer = document.getElementById('klienPaginationButtons');
 
     if (!appState.klien || appState.klien.length === 0) {
-        if(tbody) tbody.innerHTML = `<tr><td colspan="5" class="text-center p-4 text-muted">Belum ada data klien terdaftar</td></tr>`;
+        if(tbody) tbody.innerHTML = `<tr><td colspan="4" class="text-center p-4 text-muted">Belum ada data klien terdaftar</td></tr>`;
         if(pengingatContainer) pengingatContainer.innerHTML = `<span class="text-muted small px-2">Tidak ada jadwal acara mendatang.</span>`;
         return;
     }
 
-    // Ambil data nilai filter
-    const keyword = document.getElementById('searchKlienInput') ? document.getElementById('searchKlienInput').value.toLowerCase() : "";
+    // Ambil data nilai filter. Tanggal selalu diproses melalui parseLocalDate
+    // agar format ISO maupun DD/MM/YYYY menghasilkan bulan/tahun yang konsisten.
+    refreshKlienYearOptions();
+    const keyword = document.getElementById('searchKlienInput') ? document.getElementById('searchKlienInput').value.trim().toLowerCase() : "";
     const selectBulan = document.getElementById('filterKlienBulan') ? document.getElementById('filterKlienBulan').value : "";
     const selectTahun = document.getElementById('filterKlienTahun') ? document.getElementById('filterKlienTahun').value : "";
     const selectLimit = document.getElementById('filterKlienLimit') ? document.getElementById('filterKlienLimit').value : "10";
 
-    // Urutkan klien berdasarkan tanggal terdekat
+    // Urutkan klien berdasarkan tanggal acara yang telah dinormalisasi.
     const klienTersortir = [...appState.klien].sort((a, b) => {
-        const dateA = a.Tanggal_Acara ? new Date(a.Tanggal_Acara).getTime() : Infinity;
-        const dateB = b.Tanggal_Acara ? new Date(b.Tanggal_Acara).getTime() : Infinity;
-        return dateA - dateB;
+        const da = parseLocalDate(a.Tanggal_Acara);
+        const db = parseLocalDate(b.Tanggal_Acara);
+        return (da ? da.getTime() : Infinity) - (db ? db.getTime() : Infinity);
     });
 
     // --- RENDER COMPONENT: PENGINGAT 5 JADWAL MENDATANG ---
     if (pengingatContainer) {
-        const hariIniMs = new Date().setHours(0,0,0,0);
+        const hariIni = new Date(); hariIni.setHours(0,0,0,0);
         const jadwalMendatang = klienTersortir.filter(k => {
-            if (!k.Tanggal_Acara) return false;
-            return new Date(k.Tanggal_Acara).getTime() >= hariIniMs;
+            const d = parseLocalDate(k.Tanggal_Acara);
+            return !!d && d.getTime() >= hariIni.getTime();
         }).slice(0, 5);
 
         if (jadwalMendatang.length === 0) {
@@ -1209,7 +1252,8 @@
             pengingatContainer.innerHTML = `
                 <div class="row g-2 px-2 mb-3">
                     ${jadwalMendatang.map((k, index) => {
-                        const tgl = k.Tanggal_Acara ? new Date(k.Tanggal_Acara).toLocaleDateString('id-ID', {day:'numeric', month:'short'}) : '-';
+                        const tanggalPengingat = parseLocalDate(k.Tanggal_Acara);
+                        const tgl = tanggalPengingat ? tanggalPengingat.toLocaleDateString('id-ID', {day:'numeric', month:'short'}) : '-';
                         
                         // --- SINKRONISASI LOGIKA STATUS ATTIRE SESUAI DATABASE ASLI ---
                         const attireKlien = appState.attire ? appState.attire.find(a => String(a.ID_Klien) === String(k.ID)) : null;
@@ -1255,33 +1299,19 @@
     // --- PROSES FILTER DATA UNTUK TABEL UTAMA ---
     let dataLolosFilter = [];
     klienTersortir.forEach(k => {
-        const keyword = (document.getElementById('searchKlienInput') ? document.getElementById('searchKlienInput').value : "").toLowerCase();
-        const matchKeyword = k.Nama.toLowerCase().includes(keyword) || 
-                             (k.Paket && k.Paket.toLowerCase().includes(keyword));
-        
-        let matchBulan = true;
-        let matchTahun = true;
-        
-        if (k.Tanggal_Acara) {
-            const parts = k.Tanggal_Acara.split('-'); // yyyy-mm-dd
-            if (selectBulan && parts[1] !== selectBulan) matchBulan = false;
-            if (selectTahun && parts[0] !== selectTahun) matchTahun = false;
-        } else {
-            if (selectBulan || selectTahun) {
-                matchBulan = false;
-                matchTahun = false;
-            }
-        }
-        
-        if (matchKeyword && matchBulan && matchTahun) {
-            dataLolosFilter.push(k);
-        }
+        const nama = String(k.Nama || '').toLowerCase();
+        const paket = String(k.Paket || '').toLowerCase();
+        const matchKeyword = nama.includes(keyword) || paket.includes(keyword);
+        const tanggal = parseLocalDate(k.Tanggal_Acara);
+        const matchBulan = !selectBulan || (!!tanggal && String(tanggal.getMonth() + 1).padStart(2, '0') === selectBulan);
+        const matchTahun = !selectTahun || (!!tanggal && String(tanggal.getFullYear()) === selectTahun);
+        if (matchKeyword && matchBulan && matchTahun) dataLolosFilter.push(k);
     });
 
     // --- LOGIKA PAGINATION ---
     const totalEntries = dataLolosFilter.length;
     if (totalEntries === 0) {
-        if(tbody) tbody.innerHTML = `<tr><td colspan="5" class="text-center p-4 text-muted">Tidak ada data klien yang cocok dengan filter</td></tr>`;
+        if(tbody) tbody.innerHTML = `<tr><td colspan="4" class="text-center p-4 text-muted">Tidak ada data klien yang cocok dengan filter</td></tr>`;
         if(infoContainer) infoContainer.innerText = "Showing 0 to 0 of 0 entries";
         if(buttonsContainer) buttonsContainer.innerHTML = "";
         return;
@@ -1298,34 +1328,25 @@
 
     // --- RENDER COMPONENT: TABEL UTAMA (DIKEMBALIKAN KE FORMAT ASLI ANDA) ---
     tbody.innerHTML = dataHalamanIni.map(k => {
-        const total = Number(k.Harga || 0) + Number(k.Transport || 0);
-        const sisa = total - Number(k.DP || 0);
-        const tgl = k.Tanggal_Acara ? new Date(k.Tanggal_Acara).toLocaleDateString('id-ID', {day:'numeric', month:'short', year:'numeric'}) : '-';
-        
+        const total = totalTagihanKlien(k);
+        const paid = totalDibayarKlien(k.ID);
+        const sisa = Math.max(0, total - paid);
+        const tgl = k.Tanggal_Acara ? (parseLocalDate(k.Tanggal_Acara)?.toLocaleDateString('id-ID', {day:'numeric', month:'short', year:'numeric'}) || '-') : '-';
+        const attire = (appState.attire||[]).find(a=>String(a.ID_Klien)===String(k.ID));
+        const attireDone = attire && (attire.Pasca_Acara === 'TRUE' || attire.Pasca_Acara === true);
+        const attirePacked = attire && (attire.Packing === 'TRUE' || attire.Packing === true);
+        const attireFit = attire && (attire.Fitting === 'TRUE' || attire.Fitting === true);
+        const attireLabel = !attire ? 'Belum diisi' : attireDone ? 'Selesai' : attirePacked ? 'Packing' : attireFit ? 'Fitting' : 'Belum fitting';
+        const attireClass = !attire ? 'secondary' : attireDone ? 'success' : attirePacked ? 'primary' : attireFit ? 'warning text-dark' : 'light text-dark border';
+        const vendorNames = String(k.Vendor||'').trim();
+        const teamNames = String(k.Tim_Ditugaskan||'').trim();
         return `
             <tr>
-                <td>
-                    <strong class="text-dark">${htmlEscape(k.Nama)}</strong>
-                    <div class="text-muted small"><i class="fa-solid fa-map-location-dot me-1"></i>${htmlEscape(k.Alamat)}</div>
-                </td>
-                <td class="small fw-semibold text-secondary">${tgl}</td>
-                <td><span class="badge bg-light text-dark border">${htmlEscape(k.Paket)}</span></td>
-                <td class="fw-bold ${sisa > 0 ? 'text-danger' : 'text-success'}">Rp ${sisa.toLocaleString('id-ID')}</td>
-                <td class="text-center">
-                    <div class="btn-group btn-group-sm">
-                        <button class="btn btn-dark" onclick="showKlienDetail('${k.ID}')" title="Lihat Rincian Detail">
-                            <i class="fa-solid fa-eye"></i>
-                        </button>
-                        <button class="btn btn-warning" onclick="editKlien('${k.ID}')" title="Ubah Data Klien">
-                            <i class="fa-solid fa-pen-to-square"></i>
-                        </button>
-                        <button class="btn btn-danger" onclick="hapusKlien('${k.ID}')" title="Hapus Klien">
-                            <i class="fa-solid fa-trash"></i>
-                        </button>
-                    </div>
-                </td>
-            </tr>
-        `;
+                <td style="min-width:230px"><strong class="text-dark">${htmlEscape(k.Nama)}</strong><div class="text-muted small"><i class="fa-solid fa-map-location-dot me-1"></i>${htmlEscape(k.Alamat||'-')}</div><div class="small mt-1"><span class="badge bg-light text-dark border">${htmlEscape(k.Paket||'-')}</span></div></td>
+                <td class="small fw-semibold text-secondary text-nowrap">${tgl}</td>
+                <td style="min-width:260px"><div class="d-flex flex-wrap gap-1"><button class="btn btn-sm btn-${total<=0?'secondary':paid<=0?'warning text-dark':sisa>0?'danger':'success'}" onclick="bukaPembayaranKlien('${htmlEscape(k.ID)}')" title="Klik untuk mengelola pembayaran"><i class="fa-solid fa-${total<=0?'file-circle-minus':paid<=0?'clock':sisa>0?'triangle-exclamation':'circle-check'} me-1"></i>${total<=0?'Belum Ada Tagihan':paid<=0?'Belum Bayar':sisa>0?'Tunggakan':'Lunas'}: ${rupiah(sisa)}</button><button class="btn btn-sm btn-${attireClass}" onclick="selectClientForAttire('${htmlEscape(k.ID)}')" title="Edit kelengkapan attire"><i class="fa-solid fa-shirt me-1"></i>${attireLabel}</button><button class="btn btn-sm btn-outline-primary" onclick="editKlien('${htmlEscape(k.ID)}')" title="Edit penugasan vendor"><i class="fa-solid fa-handshake me-1"></i>${vendorNames?'Vendor: '+htmlEscape(vendorNames):'Vendor belum ditugaskan'}</button><button class="btn btn-sm btn-outline-info" onclick="bukaModalTugaskanTim('${htmlEscape(k.ID)}','${htmlEscape(k.Nama)}')" title="Edit penugasan tim"><i class="fa-solid fa-users-gear me-1"></i>${teamNames?'Tim: '+htmlEscape(teamNames):'Tim belum ditugaskan'}</button></div></td>
+                <td class="text-center text-nowrap"><div class="btn-group btn-group-sm"><button class="btn btn-dark" onclick="showKlienDetail('${htmlEscape(k.ID)}')" title="Detail"><i class="fa-solid fa-eye"></i></button><button class="btn btn-warning" onclick="editKlien('${htmlEscape(k.ID)}')" title="Ubah Data Klien"><i class="fa-solid fa-pen-to-square"></i></button><button class="btn btn-danger" onclick="hapusKlien('${htmlEscape(k.ID)}')" title="Hapus Klien"><i class="fa-solid fa-trash"></i></button></div></td>
+            </tr>`;
     }).join('');
 
     // Perbarui info teks pagination
@@ -2602,57 +2623,145 @@ function prosesBagikanWAKlien() {
         function totalTagihanKlien(k){return Number(k.Harga||0)+Number(k.Transport||0);}
         function namaKlienById(id){const k=(appState.klien||[]).find(x=>String(x.ID)===String(id));return k?k.Nama:'Klien tidak ditemukan';}
         function refreshPaymentClientOptions(){
-            [document.getElementById('paymentClient'),document.getElementById('paymentFilterClient')].forEach((sel,i)=>{
-                if(!sel)return;const prev=sel.value;const first=i?'<option value="">Semua Klien</option>':'<option value="">Pilih klien</option>';
-                sel.innerHTML=first+(appState.klien||[]).map(k=>`<option value="${htmlEscape(k.ID)}">${htmlEscape(k.Nama)} — ${htmlEscape(k.Tanggal_Acara||'')}</option>`).join('');
-                if(prev)sel.value=prev;
-            });updatePaymentClientSummary();
+            const monthEl=document.getElementById('paymentClientFilterBulan');
+            const yearEl=document.getElementById('paymentClientFilterTahun');
+            const month=monthEl?monthEl.value:'';
+            const year=yearEl?yearEl.value:'';
+            const clients=(appState.klien||[]).filter(k=>{
+                const d=parseLocalDate(k.Tanggal_Acara);
+                return d && (!year || String(d.getFullYear())===String(year)) && (!month || String(d.getMonth()+1).padStart(2,'0')===String(month));
+            }).sort((a,b)=>String(a.Nama||'').localeCompare(String(b.Nama||''),'id'));
+            const sel=document.getElementById('paymentClient');
+            if(sel){
+                const prev=sel.value;
+                sel.innerHTML='<option value="">Pilih klien pada periode ini</option>'+clients.map(k=>`<option value="${htmlEscape(k.ID)}">${htmlEscape(k.Nama)} — ${htmlEscape(k.Tanggal_Acara||'')}</option>`).join('');
+                if(prev && clients.some(k=>String(k.ID)===String(prev))) sel.value=prev;
+                else sel.value='';
+            }
+            const filterSel=document.getElementById('paymentFilterClient');
+            if(filterSel){
+                const prev=filterSel.value;
+                filterSel.innerHTML='<option value="">Semua Klien</option>'+(appState.klien||[]).map(k=>`<option value="${htmlEscape(k.ID)}">${htmlEscape(k.Nama)} — ${htmlEscape(k.Tanggal_Acara||'')}</option>`).join('');
+                if(prev)filterSel.value=prev;
+            }
+            updatePaymentClientSummary();
         }
+        function setPaymentClientPeriodFromClient(id){
+            const k=(appState.klien||[]).find(x=>String(x.ID)===String(id));
+            const d=k?parseLocalDate(k.Tanggal_Acara):null;
+            if(!d)return;
+            const monthEl=document.getElementById('paymentClientFilterBulan'),yearEl=document.getElementById('paymentClientFilterTahun');
+            if(monthEl)monthEl.value=String(d.getMonth()+1).padStart(2,'0');
+            if(yearEl)yearEl.value=String(d.getFullYear());
+            refreshPaymentClientOptions();
+        }
+        function getJakartaYearMonth(){
+            const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit'}).formatToParts(new Date());
+            const o={};parts.forEach(p=>o[p.type]=p.value);return {year:Number(o.year),month:Number(o.month)};
+        }
+        function fillPeriodFilters(){
+            const now=getJakartaYearMonth(), years=new Set([now.year]);
+            (appState.klien||[]).forEach(k=>{const d=parseLocalDate(k.Tanggal_Acara);if(d)years.add(d.getFullYear());});
+            (appState.pembayaran||[]).forEach(p=>{const d=parseLocalDate(p.Tanggal_Bayar);if(d)years.add(d.getFullYear());});
+            const yearOptions=[...years].sort((a,b)=>b-a).map(y=>`<option value="${y}">${y}</option>`).join('');
+            ['dashFilterTahun','paymentClientFilterTahun'].forEach(id=>{const el=document.getElementById(id);if(!el)return;const prev=el.value;el.innerHTML=yearOptions;el.value=prev&&years.has(Number(prev))?prev:String(now.year);});
+            const paymentYear=document.getElementById('paymentFilterTahun');
+            if(paymentYear){const prev=paymentYear.value;paymentYear.innerHTML='<option value="">Semua Tahun</option>'+yearOptions;paymentYear.value=prev!==null&&prev!==undefined&&prev!==''&&years.has(Number(prev))?prev:'';}
+            const clientMonth=document.getElementById('paymentClientFilterBulan');
+            if(clientMonth && !clientMonth.value) clientMonth.value=String(now.month).padStart(2,'0');
+            const monthOptions='<option value="">Semua Bulan</option>'+Array.from({length:12},(_,i)=>`<option value="${String(i+1).padStart(2,'0')}">${new Date(2020,i,1).toLocaleDateString('id-ID',{month:'long'})}</option>`).join('');
+            ['dashFilterBulan','paymentFilterBulan'].forEach(id=>{const el=document.getElementById(id);if(!el)return;const prev=el.value;el.innerHTML=monthOptions;el.value=prev;});
+            refreshPaymentClientOptions();
+        }
+        function selectedPeriod(prefix){return {month:(document.getElementById(prefix+'FilterBulan')||{}).value||'',year:(document.getElementById(prefix+'FilterTahun')||{}).value||String(getJakartaYearMonth().year)};}
+        function inPeriod(dateValue,period){const d=parseLocalDate(dateValue);return !!d&&(!period.year||String(d.getFullYear())===String(period.year))&&(!period.month||String(d.getMonth()+1).padStart(2,'0')===String(period.month));}
         function renderDashboard(){
-            const clients=appState.klien||[],today=new Date();today.setHours(0,0,0,0);
-            const upcoming=clients.filter(k=>{const d=parseLocalDate(k.Tanggal_Acara);return d&&d>=today;}).sort((a,b)=>parseLocalDate(a.Tanggal_Acara)-parseLocalDate(b.Tanggal_Acara));
+            const period=selectedPeriod('dash'),all=appState.klien||[];
+            const clients=all.filter(k=>inPeriod(k.Tanggal_Acara,period));
+            const today=parseLocalDate(isoLocalDate(new Date()));
+            const upcoming=clients.filter(k=>parseLocalDate(k.Tanggal_Acara)>=today).sort((a,b)=>parseLocalDate(a.Tanggal_Acara)-parseLocalDate(b.Tanggal_Acara));
             const total=clients.reduce((s,k)=>s+totalTagihanKlien(k),0);
-            const paid=(appState.pembayaran||[]).reduce((s,p)=>s+Number(p.Nominal||0),0),remain=total-paid;
+            const paidInPeriod=(appState.pembayaran||[]).filter(p=>inPeriod(p.Tanggal_Bayar,period)).reduce((s,p)=>s+Number(p.Nominal||0),0);
+            const paidForClients=clients.reduce((s,k)=>s+totalDibayarKlien(k.ID),0),remain=total-paidForClients;
             document.getElementById('dashTotalKlien').textContent=clients.length;
             document.getElementById('dashAgenda').textContent=upcoming.length;
-            document.getElementById('dashMasuk').textContent=rupiah(paid);
-            document.getElementById('dashPiutang').textContent=rupiah(remain);
+            document.getElementById('dashMasuk').textContent=rupiah(paidInPeriod);
+            document.getElementById('dashPiutang').textContent=rupiah(Math.max(0,remain));
             document.getElementById('dashNilaiPekerjaan').textContent=rupiah(total);
-            document.getElementById('dashSudahDibayar').textContent=rupiah(paid);
-            document.getElementById('dashBelumDibayar').textContent=rupiah(remain);
-            document.getElementById('dashAgendaList').innerHTML=upcoming.length?upcoming.slice(0,7).map(k=>{
-                const d=parseLocalDate(k.Tanggal_Acara),ds=d?d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}):'-';
-                return `<div class="d-flex justify-content-between gap-2 border-bottom py-2"><div><strong>${htmlEscape(k.Nama)}</strong><div class="small text-muted">${ds}${k.Jam_Mulai?' • '+htmlEscape(k.Jam_Mulai):''} · ${htmlEscape(k.Alamat||'-')}</div></div><span class="badge bg-light text-dark align-self-center">${htmlEscape(k.Paket||'Acara')}</span></div>`;
-            }).join(''):'<div class="text-muted small">Tidak ada agenda mendatang.</div>';
+            document.getElementById('dashSudahDibayar').textContent=rupiah(paidForClients);
+            document.getElementById('dashBelumDibayar').textContent=rupiah(Math.max(0,remain));
+            document.getElementById('dashAgendaList').innerHTML=upcoming.length?upcoming.slice(0,7).map(k=>{const d=parseLocalDate(k.Tanggal_Acara),ds=d?d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}):'-';return `<div class="d-flex justify-content-between gap-2 border-bottom py-2"><div><strong>${htmlEscape(k.Nama)}</strong><div class="small text-muted">${ds}${k.Jam_Mulai?' • '+htmlEscape(k.Jam_Mulai):''} · ${htmlEscape(k.Alamat||'-')}</div></div><span class="badge bg-light text-dark align-self-center">${htmlEscape(k.Paket||'Acara')}</span></div>`;}).join(''):'<div class="text-muted small">Tidak ada agenda mendatang pada periode ini.</div>';
         }
         function renderPayments(){
             const tbody=document.getElementById('paymentTableBody');if(!tbody)return;
-            const filter=document.getElementById('paymentFilterClient').value;
-            const rows=(appState.pembayaran||[]).filter(p=>!filter||String(p.ID_Klien)===filter).sort((a,b)=>String(b.Tanggal_Bayar||'').localeCompare(String(a.Tanggal_Bayar||'')));
-            tbody.innerHTML=rows.length?rows.map(p=>{
-                const d=parseLocalDate(p.Tanggal_Bayar),date=d?d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}):'-';
-                const initial=String(p.Keterangan)==='DP Awal';
-                const buttons=initial?'<span class="small text-muted">DP migrasi</span>':`<button class="btn btn-sm btn-outline-primary me-1" onclick="editPayment('${htmlEscape(p.ID_Pembayaran)}')"><i class="fa-solid fa-pen"></i></button><button class="btn btn-sm btn-outline-danger" onclick="removePayment('${htmlEscape(p.ID_Pembayaran)}')"><i class="fa-solid fa-trash"></i></button>`;
-                return `<tr><td class="text-nowrap">${date}</td><td>${htmlEscape(namaKlienById(p.ID_Klien))}</td><td><span class="badge ${initial?'bg-secondary':'bg-primary'}">${htmlEscape(p.Keterangan||'-')}</span></td><td>${htmlEscape(p.Metode||'-')}</td><td class="text-nowrap fw-semibold">${rupiah(p.Nominal)}</td><td class="small text-muted">${htmlEscape(p.Catatan||'')}</td><td class="text-nowrap">${buttons}</td></tr>`;
-            }).join(''):'<tr><td colspan="7" class="text-center text-muted p-4">Belum ada transaksi pembayaran.</td></tr>';
+            const filter=document.getElementById('paymentFilterClient').value,period=selectedPeriod('payment');
+            const rows=(appState.pembayaran||[]).filter(p=>(!filter||String(p.ID_Klien)===filter)&&inPeriod(p.Tanggal_Bayar,period)).sort((a,b)=>String(b.Tanggal_Bayar||'').localeCompare(String(a.Tanggal_Bayar||'')));
+            tbody.innerHTML=rows.length?rows.map(p=>{const d=parseLocalDate(p.Tanggal_Bayar),date=d?d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}):'-';const initial=String(p.Keterangan)==='DP Awal';const buttons=initial?'<span class="small text-muted">DP migrasi</span>':`<button class="btn btn-sm btn-outline-primary me-1" onclick="editPayment('${htmlEscape(p.ID_Pembayaran)}')"><i class="fa-solid fa-pen"></i></button><button class="btn btn-sm btn-outline-danger" onclick="removePayment('${htmlEscape(p.ID_Pembayaran)}')"><i class="fa-solid fa-trash"></i></button>`;return `<tr><td class="text-nowrap">${date}</td><td>${htmlEscape(namaKlienById(p.ID_Klien))}</td><td><span class="badge ${initial?'bg-secondary':'bg-primary'}">${htmlEscape(p.Keterangan||'-')}</span></td><td>${htmlEscape(p.Metode||'-')}</td><td class="text-nowrap fw-semibold">${rupiah(p.Nominal)}</td><td class="small text-muted">${htmlEscape(p.Catatan||'')}</td><td class="text-nowrap">${buttons}</td></tr>`;}).join(''):'<tr><td colspan="7" class="text-center text-muted p-4">Tidak ada transaksi pada periode terpilih.</td></tr>';
+        }
+        function bukaPembayaranKlien(id){
+            resetPaymentForm();
+            setPaymentClientPeriodFromClient(id);
+            document.getElementById('paymentClient').value=String(id);
+            const historyClient=document.getElementById('paymentFilterClient');
+            const historyMonth=document.getElementById('paymentFilterBulan');
+            const historyYear=document.getElementById('paymentFilterTahun');
+            if(historyClient)historyClient.value=String(id);
+            if(historyMonth)historyMonth.value='';
+            if(historyYear)historyYear.value='';
+            updatePaymentClientSummary();
+            renderPayments();
+            document.getElementById('pembayaran-tab').click();
+            window.scrollTo({top:0,behavior:'smooth'});
+        }
+        function formatPaymentHistoryDate(value){
+            const d=parseLocalDate(value);
+            return d?d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}):'Tanggal belum tercatat';
+        }
+        function renderPaymentHistoryList(containerId,items,emptyText){
+            const el=document.getElementById(containerId);if(!el)return;
+            if(!items.length){el.innerHTML=`<div class="payment-history-empty">${htmlEscape(emptyText)}</div>`;return;}
+            el.innerHTML=items.map(item=>`<div class="payment-history-item"><span class="history-label">${htmlEscape(item.label)} <span class="text-muted">(${htmlEscape(item.date)})</span></span><span class="history-amount">${rupiah(item.amount)}</span></div>`).join('');
         }
         function updatePaymentClientSummary(){
-            const id=document.getElementById('paymentClient').value,k=(appState.klien||[]).find(x=>String(x.ID)===id);
+            const id=document.getElementById('paymentClient').value,k=(appState.klien||[]).find(x=>String(x.ID)===String(id));
             const total=k?totalTagihanKlien(k):0,paid=k?totalDibayarKlien(k.ID):0;
+            const clientPayments=k?(appState.pembayaran||[]).filter(p=>String(p.ID_Klien)===String(k.ID)):[];
+            const initialRows=clientPayments.filter(p=>String(p.Keterangan||'').trim().toLowerCase()==='dp awal').sort((a,b)=>String(a.Tanggal_Bayar||'').localeCompare(String(b.Tanggal_Bayar||'')));
+            const initialAmount=initialRows.length?initialRows.reduce((sum,p)=>sum+Number(p.Nominal||0),0):Number(k?k.DP:0);
+            const initialHistory=initialRows.length?initialRows.map(p=>({label:'DP Awal',date:formatPaymentHistoryDate(p.Tanggal_Bayar),amount:Number(p.Nominal||0)})):(initialAmount>0?[{label:'DP Awal',date:'Tanggal belum tercatat',amount:initialAmount}]:[]);
+            const otherRows=clientPayments.filter(p=>String(p.Keterangan||'').trim().toLowerCase()!=='dp awal').sort((a,b)=>String(a.Tanggal_Bayar||'').localeCompare(String(b.Tanggal_Bayar||'')));
+            let installmentNumber=0;
+            const paymentHistory=otherRows.map(p=>{
+                const type=String(p.Keterangan||'Cicilan').trim();
+                const label=type.toLowerCase()==='cicilan'?`Cicilan ${++installmentNumber}`:type;
+                return {label,date:formatPaymentHistoryDate(p.Tanggal_Bayar),amount:Number(p.Nominal||0)};
+            });
+            document.getElementById('paymentBillPackage').textContent=k?(k.Paket||'-'):'-';
+            document.getElementById('paymentBillPrice').textContent=rupiah(k?k.Harga:0);
+            document.getElementById('paymentBillTransport').textContent=rupiah(k?k.Transport:0);
+            document.getElementById('paymentBillDP').textContent=rupiah(initialAmount);
             document.getElementById('paymentBillTotal').textContent=rupiah(total);
             document.getElementById('paymentBillPaid').textContent=rupiah(paid);
-            document.getElementById('paymentBillRemain').textContent=rupiah(total-paid);
+            document.getElementById('paymentBillRemain').textContent=rupiah(Math.max(0,total-paid));
+            renderPaymentHistoryList('paymentBillDPHistory',initialHistory,'Belum ada riwayat DP Awal.');
+            renderPaymentHistoryList('paymentBillPaidHistory',paymentHistory,'Belum ada riwayat cicilan/pembayaran setelah DP Awal.');
         }
-        function resetPaymentForm(){
+        function resetPaymentForm(preserveClientId){
             document.getElementById('paymentForm').reset();document.getElementById('paymentId').value='';
             document.getElementById('paymentDate').value=isoLocalDate(new Date());
             document.getElementById('paymentFormHeader').textContent='Catat Pembayaran';
-            document.getElementById('btnSavePayment').textContent='Simpan Pembayaran';updatePaymentClientSummary();
+            document.getElementById('btnSavePayment').textContent='Simpan Pembayaran';
+            if(preserveClientId){
+                setPaymentClientPeriodFromClient(preserveClientId);
+                document.getElementById('paymentClient').value=String(preserveClientId);
+            }
+            updatePaymentClientSummary();
         }
         function editPayment(id){
             const p=(appState.pembayaran||[]).find(x=>String(x.ID_Pembayaran)===String(id));if(!p)return;
             if(String(p.Keterangan)==='DP Awal'){alert('DP Awal berasal dari migrasi data lama. Ubah melalui kolom DP pada Data Klien.');return;}
             document.getElementById('paymentId').value=p.ID_Pembayaran;
+            setPaymentClientPeriodFromClient(p.ID_Klien);
             document.getElementById('paymentClient').value=p.ID_Klien;document.getElementById('paymentDate').value=p.Tanggal_Bayar||'';
             document.getElementById('paymentAmount').value=p.Nominal||'';document.getElementById('paymentType').value=p.Keterangan||'Cicilan';
             document.getElementById('paymentMethod').value=p.Metode||'Transfer';document.getElementById('paymentNote').value=p.Catatan||'';
@@ -2673,7 +2782,7 @@ function prosesBagikanWAKlien() {
                 metode:document.getElementById('paymentMethod').value,catatan:document.getElementById('paymentNote').value};
             if(!payload.id_klien)return alert('Pilih klien terlebih dahulu.');showLoading(true);
             fetch(urlGAS,{method:'POST',body:JSON.stringify({action:id?'updatePayment':'addPayment',payload:payload})})
-            .then(r=>r.json()).then(res=>{alert(res.message);if(res.status==='success'){resetPaymentForm();fetchSemuaData();}})
+            .then(r=>r.json()).then(res=>{alert(res.message);if(res.status==='success'){const keepClientId=payload.id_klien;resetPaymentForm(keepClientId);fetchSemuaData(keepClientId);}})
             .catch(e=>alert('Gagal menyimpan pembayaran: '+e)).finally(()=>showLoading(false));
         }
         function changeCalendarMonth(offset){calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()+offset,1);renderCalendar();}
@@ -2718,6 +2827,7 @@ function prosesBagikanWAKlien() {
             const pf=document.getElementById('paymentForm');if(pf)pf.addEventListener('submit',savePaymentSubmit);
             const pc=document.getElementById('paymentClient');if(pc)pc.addEventListener('change',updatePaymentClientSummary);
             const pd=document.getElementById('paymentDate');if(pd)pd.value=isoLocalDate(new Date());
+            fillPeriodFilters();
         });
 </script>
 </body>
