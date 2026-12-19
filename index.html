@@ -288,6 +288,79 @@
         .payment-history-item .history-label{color:#64748b;min-width:0}
         .payment-history-item .history-amount{font-weight:600;white-space:nowrap;color:#334155}
         .payment-history-empty{font-size:.8rem;color:#94a3b8;padding:.15rem .4rem}
+
+
+        /* ============================================================
+           RESPONSIVE REFINEMENT — DESKTOP + HP/TABLET PORTRAIT
+           CSS-only: tidak mengubah ID, event handler, maupun JavaScript.
+           ============================================================ */
+        @media (min-width: 1200px) {
+            .container.my-4 { max-width: 1440px; }
+            #muaTabs { gap: .45rem; }
+            #muaTabs .nav-item { flex: 1 1 150px; }
+            #muaTabs .nav-link { min-height: 54px; }
+            .table { font-size: .94rem; }
+            .table th, .table td { padding: .7rem .75rem; }
+        }
+
+        /* Tablet portrait: ruang kerja lebih lega dan elemen tidak berdesakan. */
+        @media (min-width: 768px) and (max-width: 991.98px) and (orientation: portrait) {
+            .container.my-4 { padding-left: 18px; padding-right: 18px; }
+            #muaTabs .nav-item { flex: 1 1 calc(33.333% - .4rem); }
+            #muaTabs .nav-link { min-height: 62px; font-size: .92rem; }
+            .dashboard-kpi { min-height: 108px; }
+            .dashboard-kpi .kpi-value { font-size: 1.3rem; }
+            .calendar-day { min-height: 78px; }
+            .calendar-event-chip { font-size: .64rem; }
+            .modal-dialog { max-width: min(94vw, 760px); }
+        }
+
+        /* HP portrait: navigasi, filter, tombol, dan ringkasan dibuat lebih ramah sentuh. */
+        @media (max-width: 767.98px) and (orientation: portrait) {
+            body { font-size: .94rem; }
+            .navbar { padding-top: .55rem; padding-bottom: .55rem; }
+            .navbar-brand { max-width: calc(100vw - 30px); white-space: normal; line-height: 1.2; }
+            #muaTabs .nav-item { flex: 1 1 calc(50% - .25rem); }
+            #muaTabs .nav-link { min-height: 58px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2rem; }
+            #muaTabs .nav-link i { display: block; margin: 0 !important; }
+            .dashboard-kpi { min-height: 104px; padding: .8rem !important; }
+            .dashboard-kpi .kpi-label { font-size: .76rem; line-height: 1.25; }
+            .dashboard-kpi .kpi-value { font-size: clamp(1rem, 5vw, 1.25rem); overflow-wrap: anywhere; }
+            .calendar-grid { gap: 3px; }
+            .calendar-weekday { font-size: .68rem; padding: 4px 0; }
+            .calendar-day { min-height: 58px; border-radius: 7px; padding: 3px; }
+            .calendar-day .day-number { font-size: .72rem; }
+            .calendar-event-chip { font-size: .56rem; line-height: 1.15; padding: 3px 2px; margin-top: 3px; }
+            .payment-summary { padding: 10px; }
+            .payment-history-item { align-items: flex-start; gap: .4rem; }
+            .payment-history-item .history-amount { white-space: normal; text-align: right; }
+            .modal-header { align-items: flex-start; }
+            .modal-title { font-size: 1.05rem; }
+            .modal-footer > .btn { flex: 1 1 100%; }
+            .table-responsive { border-radius: 8px; }
+            .table-responsive .table { min-width: 620px; }
+            .pagination { gap: 3px; }
+            .pagination .page-link { min-width: 38px; min-height: 38px; display: inline-flex; align-items: center; justify-content: center; }
+        }
+
+        /* HP sangat kecil: hindari teks dan kontrol saling menimpa. */
+        @media (max-width: 360px) {
+            .container { padding-left: 9px; padding-right: 9px; }
+            #muaTabs .nav-link { font-size: .76rem; padding: .5rem .2rem; }
+            .card-body { padding: .7rem; }
+            .dashboard-kpi .kpi-value { font-size: 1rem; }
+            .calendar-day { min-height: 52px; }
+            .calendar-event-chip { font-size: .52rem; }
+        }
+
+        /* Landscape HP: manfaatkan lebar layar tanpa membuat modal terlalu tinggi. */
+        @media (max-width: 991.98px) and (orientation: landscape) {
+            #muaTabs .nav-item { flex: 1 1 145px; }
+            .modal-dialog { max-width: min(92vw, 900px); }
+            .modal-content { max-height: calc(100dvh - .75rem); }
+            .modal-body { max-height: calc(100dvh - 150px); }
+        }
+
 </style>
 </head>
 <body>
