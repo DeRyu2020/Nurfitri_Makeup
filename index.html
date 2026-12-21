@@ -361,7 +361,218 @@
             .modal-body { max-height: calc(100dvh - 150px); }
         }
 
-</style>
+
+
+        /* ============================================================
+           NURFITRI MAKEUP — MODERN COMPACT UI/UX
+           Lapisan presentasi saja: tidak mengubah ID, alur data,
+           event handler, fungsi JavaScript, atau integrasi Apps Script.
+           ============================================================ */
+        :root {
+            --nm-ink: #20243a;
+            --nm-muted: #747b8c;
+            --nm-primary: #7252a5;
+            --nm-primary-dark: #563b83;
+            --nm-primary-soft: #f1ecf8;
+            --nm-bg: #f5f6fa;
+            --nm-line: #e8eaf1;
+            --nm-radius: 13px;
+            --nm-shadow: 0 3px 14px rgba(34, 30, 55, .055);
+        }
+        html { scroll-behavior: smooth; }
+        body {
+            background: var(--nm-bg);
+            color: var(--nm-ink);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+            font-size: 14px;
+            line-height: 1.45;
+        }
+        .navbar {
+            background: linear-gradient(110deg, #29243a 0%, #44345f 58%, #62458a 100%) !important;
+            min-height: 58px;
+            box-shadow: 0 2px 12px rgba(25, 20, 40, .12);
+        }
+        .navbar .container { max-width: 1480px; }
+        .navbar-brand {
+            display: inline-flex; align-items: center; gap: 3px;
+            font-size: 1rem; letter-spacing: .65px; font-weight: 800;
+        }
+        .navbar-brand i { color: #e4d5ff; }
+        .container.my-4 { max-width: 1480px; margin-top: 1.15rem !important; }
+        #muaTabs {
+            display: flex; flex-wrap: nowrap; gap: 5px;
+            padding: 6px; margin-bottom: 1rem !important;
+            overflow-x: auto; overflow-y: hidden;
+            background: #fff; border: 1px solid var(--nm-line);
+            border-radius: 14px; box-shadow: var(--nm-shadow);
+            scrollbar-width: thin;
+        }
+        #muaTabs .nav-item { flex: 0 0 auto; }
+        #muaTabs .nav-link {
+            display: inline-flex; align-items: center; justify-content: center;
+            gap: 7px; width: auto; min-height: 40px;
+            padding: 9px 13px; border: 0 !important; border-radius: 9px !important;
+            color: #62697a; background: transparent; font-size: .84rem;
+            font-weight: 650; white-space: nowrap; transition: background .18s, color .18s;
+        }
+        #muaTabs .nav-link i { margin: 0 !important; font-size: .9rem; }
+        #muaTabs .nav-link:hover { background: #f7f4fb; color: var(--nm-primary-dark); }
+        #muaTabs .nav-link.active {
+            color: #fff !important; background: var(--nm-primary) !important;
+            box-shadow: 0 2px 7px rgba(114, 82, 165, .22);
+        }
+        .tab-content, .tab-pane { min-width: 0; }
+        .tab-pane > .d-flex h4, .tab-pane h4 {
+            color: var(--nm-ink); font-weight: 750; letter-spacing: -.025em;
+        }
+        .tab-pane .text-muted, .tab-pane .small.text-muted { color: var(--nm-muted) !important; }
+        .card {
+            border: 1px solid var(--nm-line) !important;
+            border-radius: var(--nm-radius) !important;
+            box-shadow: var(--nm-shadow) !important;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+        .card-header {
+            padding: 11px 14px !important;
+            border-bottom: 1px solid var(--nm-line) !important;
+            font-size: .9rem; font-weight: 700;
+        }
+        .card-header.bg-white { background: #fff !important; color: var(--nm-ink); }
+        .card-body { padding: 14px; }
+        .card-footer { border-top: 1px solid var(--nm-line) !important; background: #fff; }
+        .dashboard-kpi {
+            min-height: 104px; padding: 14px !important;
+            border-radius: 13px !important; box-shadow: var(--nm-shadow) !important;
+        }
+        .dashboard-kpi .kpi-label { font-size: .76rem; font-weight: 650; color: var(--nm-muted); }
+        .dashboard-kpi .kpi-value { margin-top: 5px; font-size: clamp(1.15rem, 1.7vw, 1.55rem); line-height: 1.2; color: var(--nm-ink); letter-spacing: -.035em; }
+        .form-label { margin-bottom: 5px; color: #52596a; font-size: .8rem; font-weight: 650; }
+        .form-control, .form-select, .form-control-sm, .form-select-sm {
+            min-height: 37px; padding: 7px 10px; border: 1px solid #dfe2eb;
+            border-radius: 8px; color: var(--nm-ink); font-size: .86rem;
+            background-color: #fff;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #a993ca; box-shadow: 0 0 0 .18rem rgba(114, 82, 165, .13) !important;
+        }
+        textarea.form-control { min-height: 70px; }
+        .input-group-text { min-height: 37px; padding: 7px 10px; font-size: .84rem; }
+        .btn, .btn-sm {
+            min-height: 35px; padding: 7px 11px; border-radius: 8px;
+            font-size: .83rem; font-weight: 650; line-height: 1.25;
+        }
+        .btn-primary { background: var(--nm-primary); border-color: var(--nm-primary); }
+        .btn-primary:hover, .btn-primary:focus { background: var(--nm-primary-dark); border-color: var(--nm-primary-dark); }
+        .btn-outline-primary { color: var(--nm-primary); border-color: #c9b9df; }
+        .btn-outline-primary:hover { background: var(--nm-primary); border-color: var(--nm-primary); }
+        .table { margin-bottom: 0; color: #34394a; font-size: .83rem; }
+        .table thead th { padding: 9px 10px; background: #f7f6fa; color: #5d6271; font-size: .75rem; font-weight: 750; white-space: nowrap; border-bottom-color: var(--nm-line); }
+        .table tbody td { padding: 9px 10px; border-color: #eff0f4; }
+        .table-hover tbody tr:hover { background: #faf8fd; }
+        .table-responsive { border: 1px solid var(--nm-line); border-radius: 9px; }
+        .badge { font-weight: 650; letter-spacing: .01em; }
+        .alert { border-radius: 10px; font-size: .85rem; }
+        .modal-content { border: 1px solid var(--nm-line); border-radius: 14px; box-shadow: 0 16px 55px rgba(20, 17, 35, .2); }
+        .modal-header { padding: 13px 16px; }
+        .modal-body { padding: 16px; }
+        .modal-footer { padding: 11px 16px; }
+        .modal-title { font-size: 1rem; font-weight: 750; }
+        .calendar-grid { gap: 5px; }
+        .calendar-day { min-height: 82px; border-color: var(--nm-line); border-radius: 9px; }
+        .calendar-day.today { border-color: var(--nm-primary); }
+        .calendar-event-chip { background: var(--nm-primary-soft); color: var(--nm-primary-dark); }
+        .payment-summary { border-color: #e8e0f2; background: #faf8fd; }
+
+        .payment-summary-modern{background:#fff;border:0;padding:clamp(12px,2vw,20px)}
+        .bill-section{padding:0 0 14px;margin-bottom:14px;border-bottom:1px solid #e8edf3}
+        .bill-section:last-of-type{border-bottom:0;margin-bottom:0;padding-bottom:0}
+        .bill-section-title{display:flex;align-items:center;gap:9px;font-size:.96rem;margin-bottom:12px;color:#172554}
+        .bill-section-letter{display:inline-flex;width:25px;height:25px;align-items:center;justify-content:center;border-radius:8px;background:#eaf1ff;color:#2456a6;font-size:.78rem;font-weight:800}
+        .bill-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:6px 0;font-size:.9rem}
+        .bill-row>span{color:#64748b}
+        .bill-row>strong{text-align:right}
+        .bill-package-row{padding-top:2px;padding-bottom:9px}
+        .bill-total-row,.bill-paid-row{margin-top:7px;padding-top:10px;border-top:1px dashed #cbd5e1;font-size:.96rem}
+        .bill-history-list{margin:5px 0 9px}
+        .bill-remaining-wrap{margin-top:12px;padding:12px;border-radius:11px;background:#f1f5f9}
+        .bill-remaining-wrap .bill-row{padding:0 0 8px}
+        .bill-remaining-amount{font-size:1.3rem;color:#0f172a}
+        .bill-status-badge{display:inline-flex;padding:4px 10px;border-radius:999px;background:#fee2e2;color:#991b1b;font-size:.7rem;font-weight:800;letter-spacing:.04em}
+        .bill-status-badge.is-paid{background:#dcfce7;color:#166534}
+        @media(max-width:575.98px){.payment-summary-modern{padding:12px}.bill-row{font-size:.84rem}.bill-remaining-amount{font-size:1.15rem}}
+
+        .pagination .page-link { color: var(--nm-primary); }
+        .pagination .active > .page-link { background: var(--nm-primary); border-color: var(--nm-primary); color: #fff; }
+        #vendorCheckboxesContainer, #checkboxesPilihTim { border-radius: 9px; }
+        #attireClientGroupContainer { border-radius: 10px; }
+        button:focus-visible, a:focus-visible { outline: 2px solid #9a7bc7; outline-offset: 2px; }
+
+        /* Desktop landscape: navigasi satu baris dan area kerja lega. */
+        @media (min-width: 1100px) {
+            #muaTabs { justify-content: flex-start; }
+            #muaTabs .nav-link { padding-left: 15px; padding-right: 15px; }
+            .tab-pane > .row { --bs-gutter-x: 1rem; --bs-gutter-y: 1rem; }
+        }
+        /* Tablet / portrait: tab dua baris, panel tetap mudah disentuh. */
+        @media (min-width: 600px) and (max-width: 1099.98px) {
+            #muaTabs { flex-wrap: wrap; overflow: visible; }
+            #muaTabs .nav-item { flex: 1 1 23%; }
+            #muaTabs .nav-link { width: 100%; }
+            .container.my-4 { padding-left: 16px; padding-right: 16px; }
+            .card-body { padding: 12px; }
+        }
+        /* HP portrait: navigasi dua kolom dan form ditumpuk secara alami. */
+        @media (max-width: 599.98px) {
+            body { font-size: 13px; }
+            .navbar { min-height: 52px; }
+            .navbar-brand { font-size: .92rem; }
+            .container.my-4 { margin-top: .7rem !important; padding-left: 10px; padding-right: 10px; }
+            #muaTabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 5px; overflow: visible; }
+            #muaTabs .nav-item { min-width: 0; }
+            #muaTabs .nav-link { width: 100%; min-height: 43px; padding: 7px 5px; gap: 6px; font-size: .77rem; white-space: normal; }
+            #muaTabs .nav-link i { font-size: .85rem; }
+            .tab-pane h4 { font-size: 1.12rem; }
+            .tab-pane > .d-flex { align-items: flex-start !important; }
+            .card { margin-bottom: 11px; border-radius: 11px !important; }
+            .card-header { padding: 9px 11px !important; }
+            .card-body { padding: 10px; }
+            .dashboard-kpi { min-height: 88px; padding: 10px !important; }
+            .dashboard-kpi .kpi-label { font-size: .69rem; }
+            .dashboard-kpi .kpi-value { font-size: 1.08rem; }
+            .dashboard-kpi .small { font-size: .68rem; }
+            .form-control, .form-select, .form-control-sm, .form-select-sm { min-height: 40px; font-size: 16px; }
+            .btn, .btn-sm { min-height: 39px; }
+            .table { font-size: .78rem; }
+            .table thead th { font-size: .7rem; }
+            .table th, .table td { padding: 7px 8px; }
+            .table-responsive .table { min-width: 580px; }
+            .calendar-grid { gap: 2px; }
+            .calendar-weekday { font-size: .63rem; }
+            .calendar-day { min-height: 54px; padding: 3px; }
+            .calendar-day .day-number { font-size: .7rem; }
+            .calendar-event-chip { font-size: .53rem; padding: 2px; }
+            .modal-dialog, .modal-dialog.modal-lg { max-width: calc(100vw - 16px); margin: 8px; }
+            .modal-content { max-height: calc(100dvh - 16px); }
+            .modal-body { overflow-y: auto; }
+            .modal-footer > .btn { flex: 1 1 auto; }
+            .payment-summary { padding: 9px; }
+        }
+        /* HP landscape: jangan habiskan tinggi layar untuk navigasi dan modal. */
+        @media (max-width: 900px) and (orientation: landscape) {
+            .container.my-4 { margin-top: .55rem !important; }
+            #muaTabs { flex-wrap: nowrap; overflow-x: auto; }
+            #muaTabs .nav-item { flex: 0 0 auto; }
+            #muaTabs .nav-link { min-height: 36px; padding: 6px 10px; }
+            .modal-content { max-height: calc(100dvh - 12px); }
+            .modal-body { max-height: calc(100dvh - 130px); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after { transition-duration: .01ms !important; }
+        }
+
+    </style>
 </head>
 <body>
 
@@ -522,17 +733,25 @@
                         <div class="col-lg-6">
                             <div class="card h-100 border-primary-subtle">
                                 <div class="card-header bg-white"><strong><i class="fa-solid fa-file-invoice-dollar me-2 text-primary"></i>Rincian Tagihan Klien Terpilih</strong></div>
-                                <div class="card-body payment-summary">
-                                    <div class="d-flex justify-content-between align-items-start gap-3 mb-2"><span class="text-muted">Paket</span><strong class="text-end" id="paymentBillPackage">-</strong></div>
-                                    <div class="d-flex justify-content-between mb-2"><span>Harga paket</span><strong id="paymentBillPrice">Rp 0</strong></div>
-                                    <div class="d-flex justify-content-between mb-2"><span>Transport</span><strong id="paymentBillTransport">Rp 0</strong></div>
-                                    <div class="d-flex justify-content-between mb-1"><span>DP Awal</span><strong id="paymentBillDP">Rp 0</strong></div>
-                                    <div id="paymentBillDPHistory" class="payment-history-list mb-3"><div class="small text-muted">Belum ada riwayat DP Awal.</div></div>
-                                    <hr class="my-3">
-                                    <div class="d-flex justify-content-between mb-2"><span>Total tagihan</span><strong id="paymentBillTotal">Rp 0</strong></div>
-                                    <div class="d-flex justify-content-between mb-1"><span>Total dibayar</span><strong class="text-success" id="paymentBillPaid">Rp 0</strong></div>
-                                    <div id="paymentBillPaidHistory" class="payment-history-list mb-3"><div class="small text-muted">Belum ada riwayat pembayaran.</div></div>
-                                    <div class="d-flex justify-content-between"><span>Sisa tagihan</span><strong class="text-danger" id="paymentBillRemain">Rp 0</strong></div>
+                                <div class="card-body payment-summary payment-summary-modern">
+                                    <section class="bill-section">
+                                        <div class="bill-section-title"><span class="bill-section-letter">A</span><strong>Total Biaya</strong></div>
+                                        <div class="bill-row bill-package-row"><span>Paket</span><strong class="text-end" id="paymentBillPackage">-</strong></div>
+                                        <div class="bill-row"><span>Harga paket</span><strong id="paymentBillPrice">Rp 0</strong></div>
+                                        <div class="bill-row"><span>Transport</span><strong id="paymentBillTransport">Rp 0</strong></div>
+                                        <div class="bill-row bill-total-row"><strong>Total biaya</strong><strong id="paymentBillTotal">Rp 0</strong></div>
+                                    </section>
+                                    <section class="bill-section bill-payment-section">
+                                        <div class="bill-section-title"><span class="bill-section-letter">B</span><strong>Riwayat Pembayaran</strong></div>
+                                        <div id="paymentBillDPHistory" class="payment-history-list bill-history-list"><div class="small text-muted">Belum ada riwayat DP Awal.</div></div>
+                                        <div id="paymentBillPaidHistory" class="payment-history-list bill-history-list"><div class="small text-muted">Belum ada riwayat pembayaran.</div></div>
+                                        <div class="bill-row bill-paid-row"><strong>Total sudah dibayar</strong><strong class="text-success" id="paymentBillPaid">Rp 0</strong></div>
+                                        <div class="bill-remaining-wrap">
+                                            <div class="bill-row"><strong>Sisa tagihan</strong><strong class="bill-remaining-amount" id="paymentBillRemain">Rp 0</strong></div>
+                                            <span class="bill-status-badge" id="paymentBillStatus">BELUM LUNAS</span>
+                                        </div>
+                                    </section>
+                                    <span id="paymentBillDP" class="d-none">Rp 0</span>
                                     <div class="small text-muted mt-3">Rincian dan riwayat pembayaran diperbarui otomatis saat klien dipilih atau pembayaran berhasil disimpan.</div>
                                 </div>
                             </div>
@@ -569,7 +788,7 @@
                                         </div>
                                         <div class="mb-2">
                                             <label class="form-label">No Whatsapp</label>
-                                            <input type="text" id="klienWa" class="form-control form-control-sm" placeholder="Contoh: 08123456789" required>
+                                            <input type="text" id="klienWa" class="form-control form-control-sm" placeholder="" required>
                                         </div>
                                         <div class="mb-2">
                                             <label class="form-label">Tanggal Acara</label>
@@ -581,21 +800,21 @@
                                         </div>
                                         <div class="mb-2">
                                             <label class="form-label">Paket</label>
-                                            <input type="text" id="klienPaket" class="form-control form-control-sm" placeholder="Contoh: Premium Wedding" required>
+                                            <input type="text" id="klienPaket" class="form-control form-control-sm" placeholder="" required>
                                         </div>
                                         <div class="row">
                                             <div class="col-6 mb-2">
                                                 <label class="form-label">Harga (Rp)</label>
-                                                <input type="text" id="klienHarga" class="form-control form-control-sm rupiah-klien-input" inputmode="numeric" autocomplete="off" placeholder="Contoh: 22.500.000" required>
+                                                <input type="text" id="klienHarga" class="form-control form-control-sm rupiah-klien-input" inputmode="numeric" autocomplete="off" placeholder="" required>
                                             </div>
                                             <div class="col-6 mb-2">
                                                 <label class="form-label">Transport (Rp)</label>
-                                                <input type="text" id="klienTransport" class="form-control form-control-sm rupiah-klien-input" inputmode="numeric" autocomplete="off" placeholder="Contoh: 150.000" required>
+                                                <input type="text" id="klienTransport" class="form-control form-control-sm rupiah-klien-input" inputmode="numeric" autocomplete="off" placeholder="" required>
                                             </div>
                                         </div>
                                         <div class="mb-2">
                                             <label class="form-label">DP Awal (Rp)</label>
-                                            <input type="text" id="klienDp" class="form-control form-control-sm rupiah-klien-input" inputmode="numeric" autocomplete="off" placeholder="Contoh: 2.000.000" required>
+                                            <input type="text" id="klienDp" class="form-control form-control-sm rupiah-klien-input" inputmode="numeric" autocomplete="off" placeholder="" required>
                                         </div>
                                         <div class="mb-2">
                                             <label class="form-label text-primary fw-bold">Pilih Vendor Terlibat</label>
@@ -713,11 +932,11 @@
                                         </div>
                                         <div class="mb-3">
                                             <label class="form-label">Bidang Keahlian</label>
-                                            <input type="text" id="vendorBidang" class="form-control" placeholder="Contoh: Catering, Dekorasi, Fotografer, dll" required>
+                                            <input type="text" id="vendorBidang" class="form-control" placeholder="" required>
                                         </div>
                                         <div class="mb-3">
                                             <label class="form-label">No. WhatsApp Vendor</label>
-                                            <input type="text" id="vendorWa" class="form-control" placeholder="Contoh: 0857xxxxxx" required>
+                                            <input type="text" id="vendorWa" class="form-control" placeholder="" required>
                                         </div>
                                         <div class="d-flex gap-2">
                                             <button type="submit" class="btn btn-success flex-grow-1" id="btnSubmitVendor">Simpan Vendor</button>
@@ -752,7 +971,7 @@
                     </div>
                 </div>
 
-               <div class="tab-pane fade show active" id="attire-pane" role="tabpanel">
+               <div class="tab-pane fade" id="attire-pane" role="tabpanel">
     <div class="row">
         <div class="col-12 mb-4">
             <div class="card">
@@ -837,7 +1056,7 @@
                                         </div>
                                         <div class="mb-3">
                                             <label class="form-label font-semibold">No. Whatsapp</label>
-                                            <input type="text" id="timWa" class="form-control form-control-sm" placeholder="Contoh: 081234567xx" required>
+                                            <input type="text" id="timWa" class="form-control form-control-sm" placeholder="" required>
                                         </div>
                                         <div class="d-flex gap-2">
                                             <button type="submit" class="btn btn-primary btn-sm flex-grow-1" id="btnSubmitTim">Simpan Anggota</button>
@@ -849,8 +1068,9 @@
                         </div>
                         <div class="col-md-8">
                             <div class="card">
-                                <div class="card-header bg-dark text-white">
-                                    <i class="fa-solid fa-list me-2"></i>Daftar Anggota Tim Makeup
+                                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                    <span><i class="fa-solid fa-list me-2"></i>Daftar Anggota Tim Makeup</span>
+                                    <button type="button" class="btn btn-success btn-sm" onclick="bukaModalJadwalGrupTim()"><i class="fa-brands fa-whatsapp me-1"></i>Kirim Seluruh Jadwal ke Grup</button>
                                 </div>
                                 <div class="card-body p-0 table-responsive">
                                     <table class="table table-hover align-middle mb-0">
@@ -1137,6 +1357,31 @@
             </div>
         </div>
     </div>
+<div class="modal fade" id="modalJadwalGrupTim" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title"><i class="fa-brands fa-whatsapp me-2"></i>Kirim Seluruh Jadwal ke Grup Tim Makeup</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body">
+                <p class="small text-muted mb-3">Semua klien dengan tanggal acara dalam rentang ini akan disertakan, baik sudah memiliki penugasan tim maupun belum.</p>
+                <div class="row g-2">
+                    <div class="col-6"><label for="jadwalGrupMulai" class="form-label small fw-bold">Dari tanggal</label><input type="date" id="jadwalGrupMulai" class="form-control form-control-sm"></div>
+                    <div class="col-6"><label for="jadwalGrupSelesai" class="form-label small fw-bold">Sampai tanggal</label><input type="date" id="jadwalGrupSelesai" class="form-control form-control-sm"></div>
+                </div>
+                <div id="jadwalGrupInfo" class="small mt-3"></div>
+                <div id="jadwalGrupPreview" class="border rounded p-3 mt-2 bg-light small" style="max-height:42vh;overflow:auto;display:none;white-space:normal"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+                <button type="button" class="btn btn-outline-primary btn-sm" onclick="pratinjauJadwalGrupTim()"><i class="fa-solid fa-eye me-1"></i>Pratinjau</button>
+                <button type="button" class="btn btn-success btn-sm" id="btnKirimJadwalGrupTim" onclick="kirimJadwalGrupTimWA()" disabled><i class="fa-brands fa-whatsapp me-1"></i>Buka WhatsApp</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="modal fade" id="modalBagikanKlien" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
@@ -1517,7 +1762,7 @@
                     </div>
                     <div class="mt-2 ms-4 d-none" id="vendorPackageWrap_${v.ID}">
                         <label class="form-label small mb-1">Catatan / Paket untuk ${htmlEscape(v.Nama_Vendor)}</label>
-                        <input type="text" class="form-control form-control-sm vendor-package-input" id="vendorPackage_${v.ID}" data-vendor-id="${htmlEscape(v.ID)}" placeholder="Contoh: Paket Bronze Foto">
+                        <input type="text" class="form-control form-control-sm vendor-package-input" id="vendorPackage_${v.ID}" data-vendor-id="${htmlEscape(v.ID)}" placeholder="">
                     </div>
                 </div>
             `).join('');
@@ -2533,6 +2778,84 @@ function cetakLaporanAttire(idKlien) {
             .finally(() => showLoading(false));
         }
 
+        // --- BAGIKAN SELURUH JADWAL KLIEN KE GRUP WHATSAPP TIM ---
+        let jadwalGrupTimPesan = '';
+
+        function formatTanggalGrupTim(value) {
+            const d = parseLocalDate(value);
+            return d ? d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '-';
+        }
+
+        function formatPeriodeGrupTim(from, to) {
+            const a = parseLocalDate(from), b = parseLocalDate(to);
+            if (!a || !b) return '';
+            const bulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+            if (a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth()) {
+                return `${a.getDate()}–${b.getDate()} ${bulan[b.getMonth()]} ${b.getFullYear()}`;
+            }
+            return `${formatTanggalGrupTim(from)}–${formatTanggalGrupTim(to)}`;
+        }
+
+        function bukaModalJadwalGrupTim() {
+            const today = new Date();
+            const end = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+            document.getElementById('jadwalGrupMulai').value = isoLocalDate(new Date(today.getFullYear(), today.getMonth(), 1));
+            document.getElementById('jadwalGrupSelesai').value = isoLocalDate(end);
+            document.getElementById('jadwalGrupInfo').innerHTML = '';
+            document.getElementById('jadwalGrupPreview').style.display = 'none';
+            document.getElementById('jadwalGrupPreview').innerHTML = '';
+            document.getElementById('btnKirimJadwalGrupTim').disabled = true;
+            jadwalGrupTimPesan = '';
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('modalJadwalGrupTim')).show();
+        }
+
+        function pratinjauJadwalGrupTim() {
+            const from = document.getElementById('jadwalGrupMulai').value;
+            const to = document.getElementById('jadwalGrupSelesai').value;
+            const info = document.getElementById('jadwalGrupInfo');
+            const preview = document.getElementById('jadwalGrupPreview');
+            const sendBtn = document.getElementById('btnKirimJadwalGrupTim');
+            jadwalGrupTimPesan = ''; sendBtn.disabled = true;
+            if (!from || !to || from > to) { info.innerHTML = '<div class="alert alert-danger py-2 mb-0">Rentang tanggal belum benar. Periksa tanggal mulai dan selesai.</div>'; preview.style.display = 'none'; return; }
+            const rows = (appState.klien || []).map(k => {
+                const d = parseLocalDate(k.Tanggal_Acara);
+                return d ? { k, iso: isoLocalDate(d) } : null;
+            }).filter(x => x && x.iso >= from && x.iso <= to)
+              .sort((a,b) => a.iso.localeCompare(b.iso) || String(a.k.Nama || '').localeCompare(String(b.k.Nama || ''), 'id'));
+            if (!rows.length) {
+                info.innerHTML = '<div class="alert alert-warning py-2 mb-0">Tidak ada klien dengan tanggal acara pada rentang tersebut.</div>';
+                preview.style.display = 'none'; return;
+            }
+            const periode = formatPeriodeGrupTim(from, to);
+            const lines = ['📋 JADWAL TIM MAKEUP', '', `Periode: ${periode}`, ''];
+            rows.forEach((item, index) => {
+                const k = item.k;
+                const nama = String(k.Nama || '-').trim();
+                const alamat = String(k.Alamat || '-').trim() || '-';
+                const paket = String(k.Paket || '-').trim() || '-';
+                lines.push(`${index + 1}. ${formatTanggalGrupTim(k.Tanggal_Acara)} - ${nama} - ${alamat} - Paket ${paket}`);
+                const teamNames = String(k.Tim_Ditugaskan || '').split(',').map(x => x.trim()).filter(Boolean);
+                if (teamNames.length) lines.push(`   (${teamNames.join(', ')})`);
+                lines.push('');
+            });
+            lines.push('Mohon seluruh tim memperhatikan jadwal acara tersebut.', '', 'Terima kasih.');
+            jadwalGrupTimPesan = lines.join('\n');
+            info.innerHTML = `<div class="alert alert-info py-2 mb-0">Ditemukan <strong>${rows.length} klien</strong>. ${rows.filter(x => !String(x.k.Tim_Ditugaskan || '').trim()).length} klien belum memiliki penugasan tim; jadwalnya tetap disertakan.</div>`;
+            preview.style.display = 'block';
+            preview.innerHTML = `<div class="fw-bold mb-2">📋 JADWAL TIM MAKEUP</div><div class="text-muted mb-2">Periode: ${htmlEscape(periode)}</div>` + rows.map((item, index) => {
+                const k = item.k;
+                const teams = String(k.Tim_Ditugaskan || '').split(',').map(x => x.trim()).filter(Boolean);
+                return `<div class="py-2 border-bottom"><div><strong>${index + 1}. ${htmlEscape(formatTanggalGrupTim(k.Tanggal_Acara))} - ${htmlEscape(k.Nama || '-')} - ${htmlEscape(k.Alamat || '-')} - Paket ${htmlEscape(k.Paket || '-')}</strong></div>${teams.length ? `<div class="text-primary ps-3">(${htmlEscape(teams.join(', '))})</div>` : '<div class="text-muted ps-3">Belum ada penugasan tim</div>'}</div>`;
+            }).join('') + '<div class="pt-3">Mohon seluruh tim memperhatikan jadwal acara tersebut.<br><br>Terima kasih.</div>';
+            sendBtn.disabled = false;
+        }
+
+        function kirimJadwalGrupTimWA() {
+            if (!jadwalGrupTimPesan) { alert('Silakan buat pratinjau jadwal terlebih dahulu.'); return; }
+            const waUrl = 'https://wa.me/?text=' + encodeURIComponent(jadwalGrupTimPesan);
+            window.open(waUrl, '_blank');
+        }
+
         function bukaModalKirimJadwal(idTim, namaTim, waTim) {
             document.getElementById('kirimTimId').value = idTim;
             document.getElementById('kirimTimNama').value = namaTim;
@@ -2964,7 +3287,10 @@ function prosesBagikanWAKlien() {
             document.getElementById('paymentBillDP').textContent=rupiah(initialAmount);
             document.getElementById('paymentBillTotal').textContent=rupiah(total);
             document.getElementById('paymentBillPaid').textContent=rupiah(paid);
-            document.getElementById('paymentBillRemain').textContent=rupiah(Math.max(0,total-paid));
+            const remaining=Math.max(0,total-paid);
+            document.getElementById('paymentBillRemain').textContent=rupiah(remaining);
+            const statusEl=document.getElementById('paymentBillStatus');
+            if(statusEl){const isPaid=!!k&&remaining<=0;statusEl.textContent=isPaid?'LUNAS':'BELUM LUNAS';statusEl.classList.toggle('is-paid',isPaid);}
             renderPaymentHistoryList('paymentBillDPHistory',initialHistory,'Belum ada riwayat DP Awal.');
             renderPaymentHistoryList('paymentBillPaidHistory',paymentHistory,'Belum ada riwayat cicilan/pembayaran setelah DP Awal.');
         }
