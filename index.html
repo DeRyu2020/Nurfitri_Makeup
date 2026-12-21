@@ -720,7 +720,7 @@
                                     <input type="hidden" id="paymentId">
                                     <div class="mb-2"><label class="form-label">Klien</label><select class="form-select" id="paymentClient" required><option value="">Pilih klien</option></select></div>
                                     <div class="mb-2"><label class="form-label">Tanggal Pembayaran</label><input type="date" class="form-control" id="paymentDate" required></div>
-                                    <div class="mb-2"><label class="form-label">Nominal (Rp)</label><input type="number" min="1" step="1" class="form-control" id="paymentAmount" required></div>
+                                    <div class="mb-2"><label class="form-label">Nominal (Rp)</label><input type="text" inputmode="numeric" autocomplete="off" class="form-control" id="paymentAmount" oninput="formatNominalField(this)" placeholder="" required></div>
                                     <div class="row">
                                         <div class="col-6 mb-2"><label class="form-label">Jenis</label><select class="form-select" id="paymentType"><option>DP</option><option>Cicilan</option><option>Pelunasan</option></select></div>
                                         <div class="col-6 mb-2"><label class="form-label">Metode</label><select class="form-select" id="paymentMethod"><option>Transfer</option><option>Tunai</option><option>QRIS</option><option>Belum dicatat</option><option>Lainnya</option></select></div>
@@ -1436,6 +1436,28 @@
         function formatRupiahInput(value) {
             const digits = String(value ?? '').replace(/\D/g, '');
             return digits ? Number(digits).toLocaleString('id-ID') : '';
+        }
+
+        // Formatter nominal pada menu Pembayaran: tampilan memakai pemisah ribuan titik,
+        // tetapi nilai yang dikirim ke Apps Script tetap angka murni.
+        function formatNominalField(el) {
+            if (!el) return;
+            const cursor = el.selectionStart ?? el.value.length;
+            const digitsBeforeCursor = el.value.slice(0, cursor).replace(/\D/g, '').length;
+            const digits = el.value.replace(/\D/g, '');
+            const formatted = digits ? Number(digits).toLocaleString('id-ID') : '';
+            el.value = formatted;
+            if (typeof el.setSelectionRange === 'function') {
+                if (digitsBeforeCursor === 0) el.setSelectionRange(0, 0);
+                else {
+                    let seen = 0, pos = formatted.length;
+                    for (let i = 0; i < formatted.length; i++) {
+                        if (/\d/.test(formatted[i])) seen++;
+                        if (seen >= digitsBeforeCursor) { pos = i + 1; break; }
+                    }
+                    el.setSelectionRange(pos, pos);
+                }
+            }
         }
 
         function bindRupiahKlienInputs() {
@@ -3240,7 +3262,7 @@ function prosesBagikanWAKlien() {
                         <div class="small fw-semibold mb-2">Edit ${htmlEscape(item.label)}</div>
                         <div class="row g-2">
                             <div class="col-6"><label class="form-label small mb-1">Tanggal</label><input type="date" class="form-control form-control-sm" id="billDate-${htmlEscape(item.id)}" value="${htmlEscape(item.rawDate||'')}"></div>
-                            <div class="col-6"><label class="form-label small mb-1">Nominal (Rp)</label><input type="number" min="1" step="1" class="form-control form-control-sm" id="billAmount-${htmlEscape(item.id)}" value="${Number(item.amount||0)}"></div>
+                            <div class="col-6"><label class="form-label small mb-1">Nominal (Rp)</label><input type="text" inputmode="numeric" autocomplete="off" class="form-control form-control-sm" id="billAmount-${htmlEscape(item.id)}" value="${formatRupiahInput(item.amount||0)}" oninput="formatNominalField(this)"></div>
                             <div class="col-6"><label class="form-label small mb-1">Metode</label><select class="form-select form-select-sm" id="billMethod-${htmlEscape(item.id)}">${['Transfer','Tunai','QRIS','Belum dicatat','Lainnya'].map(x=>`<option ${String(item.method||'Belum dicatat')===x?'selected':''}>${x}</option>`).join('')}</select></div>
                             <div class="col-6"><label class="form-label small mb-1">Keterangan</label><input class="form-control form-control-sm" id="billType-${htmlEscape(item.id)}" value="${htmlEscape(item.type||'Cicilan')}" ${String(item.type)==='DP Awal'?'readonly':''}></div>
                             <div class="col-12"><label class="form-label small mb-1">Catatan</label><textarea class="form-control form-control-sm" rows="2" id="billNote-${htmlEscape(item.id)}">${htmlEscape(item.note||'')}</textarea></div>
@@ -3256,7 +3278,7 @@ function prosesBagikanWAKlien() {
         function cancelBillTransactionEdit(){window.editingBillPaymentId='';updatePaymentClientSummary();}
         function saveBillTransaction(id){
             const p=(appState.pembayaran||[]).find(x=>String(x.ID_Pembayaran)===String(id));if(!p)return;
-            const nominal=Number(document.getElementById('billAmount-'+id).value);
+            const nominal=parseRupiahInput(document.getElementById('billAmount-'+id).value);
             const tanggal=document.getElementById('billDate-'+id).value;
             if(!tanggal||!Number.isFinite(nominal)||nominal<=0){alert('Tanggal dan nominal pembayaran harus diisi dengan benar.');return;}
             const payload={id:p.ID_Pembayaran,id_klien:p.ID_Klien,tanggal_bayar:tanggal,nominal:nominal,
@@ -3310,7 +3332,7 @@ function prosesBagikanWAKlien() {
             document.getElementById('paymentId').value=p.ID_Pembayaran;
             setPaymentClientPeriodFromClient(p.ID_Klien);
             document.getElementById('paymentClient').value=p.ID_Klien;document.getElementById('paymentDate').value=p.Tanggal_Bayar||'';
-            document.getElementById('paymentAmount').value=p.Nominal||'';document.getElementById('paymentType').value=p.Keterangan||'Cicilan';
+            document.getElementById('paymentAmount').value=formatRupiahInput(p.Nominal||0);document.getElementById('paymentType').value=p.Keterangan||'Cicilan';
             document.getElementById('paymentMethod').value=p.Metode||'Transfer';document.getElementById('paymentNote').value=p.Catatan||'';
             document.getElementById('paymentFormHeader').textContent='Ubah Transaksi Pembayaran';
             document.getElementById('btnSavePayment').textContent='Perbarui Transaksi';updatePaymentClientSummary();
@@ -3325,7 +3347,7 @@ function prosesBagikanWAKlien() {
         function savePaymentSubmit(e){
             e.preventDefault();const id=document.getElementById('paymentId').value;
             const payload={id:id,id_klien:document.getElementById('paymentClient').value,tanggal_bayar:document.getElementById('paymentDate').value,
-                nominal:Number(document.getElementById('paymentAmount').value),keterangan:document.getElementById('paymentType').value,
+                nominal:parseRupiahInput(document.getElementById('paymentAmount').value),keterangan:document.getElementById('paymentType').value,
                 metode:document.getElementById('paymentMethod').value,catatan:document.getElementById('paymentNote').value};
             if(!payload.id_klien)return alert('Pilih klien terlebih dahulu.');showLoading(true);
             fetch(urlGAS,{method:'POST',body:JSON.stringify({action:id?'updatePayment':'addPayment',payload:payload})})
