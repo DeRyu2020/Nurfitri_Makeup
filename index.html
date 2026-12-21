@@ -586,16 +586,16 @@
                                         <div class="row">
                                             <div class="col-6 mb-2">
                                                 <label class="form-label">Harga (Rp)</label>
-                                                <input type="number" id="klienHarga" class="form-control form-control-sm" required>
+                                                <input type="text" id="klienHarga" class="form-control form-control-sm rupiah-klien-input" inputmode="numeric" autocomplete="off" placeholder="Contoh: 22.500.000" required>
                                             </div>
                                             <div class="col-6 mb-2">
                                                 <label class="form-label">Transport (Rp)</label>
-                                                <input type="number" id="klienTransport" class="form-control form-control-sm" required>
+                                                <input type="text" id="klienTransport" class="form-control form-control-sm rupiah-klien-input" inputmode="numeric" autocomplete="off" placeholder="Contoh: 150.000" required>
                                             </div>
                                         </div>
                                         <div class="mb-2">
                                             <label class="form-label">DP Awal (Rp)</label>
-                                            <input type="number" id="klienDp" class="form-control form-control-sm" required>
+                                            <input type="text" id="klienDp" class="form-control form-control-sm rupiah-klien-input" inputmode="numeric" autocomplete="off" placeholder="Contoh: 2.000.000" required>
                                         </div>
                                         <div class="mb-2">
                                             <label class="form-label text-primary fw-bold">Pilih Vendor Terlibat</label>
@@ -1165,6 +1165,8 @@
     </div>
 </div>
 
+<div class="modal fade" id="modalKirimJadwalVendor" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header bg-success text-white"><h5 class="modal-title"><i class="fa-brands fa-whatsapp me-2"></i>Kirim Jadwal Vendor</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body"><input type="hidden" id="jadwalVendorId"><div class="fw-bold mb-2" id="jadwalVendorNama"></div><p class="small text-muted">Pilih rentang tanggal acara. Hanya klien yang menugaskan vendor ini yang akan ditampilkan.</p><div class="row g-2"><div class="col-6"><label class="form-label small">Dari tanggal</label><input type="date" class="form-control" id="jadwalVendorMulai"></div><div class="col-6"><label class="form-label small">Sampai tanggal</label><input type="date" class="form-control" id="jadwalVendorSelesai"></div></div><div id="jadwalVendorPreview" class="small mt-3"></div></div><div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button><button class="btn btn-outline-primary" onclick="pratinjauJadwalVendor()">Pratinjau</button><button class="btn btn-success" id="btnBukaWaVendor" onclick="kirimJadwalVendorWA()" disabled><i class="fa-brands fa-whatsapp me-1"></i>Buka WhatsApp</button></div></div></div></div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     
     <script>
@@ -1179,8 +1181,47 @@
         let currentAttirePage = 1;
         let currentTimPage = 1;
 
+        // Format Rupiah untuk Harga, Transport, dan DP Awal pada form Data Klien.
+        // Nilai tampilan memakai titik ribuan, sedangkan payload ke GAS berupa angka murni.
+        function parseRupiahInput(value) {
+            const digits = String(value ?? '').replace(/\D/g, '');
+            return digits ? Number(digits) : 0;
+        }
+
+        function formatRupiahInput(value) {
+            const digits = String(value ?? '').replace(/\D/g, '');
+            return digits ? Number(digits).toLocaleString('id-ID') : '';
+        }
+
+        function bindRupiahKlienInputs() {
+            ['klienHarga', 'klienTransport', 'klienDp'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el || el.dataset.rupiahBound === '1') return;
+                el.dataset.rupiahBound = '1';
+                el.addEventListener('input', function() {
+                    const cursor = el.selectionStart ?? el.value.length;
+                    const digitsBeforeCursor = el.value.slice(0, cursor).replace(/\D/g, '').length;
+                    const digits = el.value.replace(/\D/g, '');
+                    const formatted = digits ? Number(digits).toLocaleString('id-ID') : '';
+                    el.value = formatted;
+                    if (typeof el.setSelectionRange === 'function') {
+                        if (digitsBeforeCursor === 0) el.setSelectionRange(0, 0);
+                        else {
+                            let seen = 0, pos = formatted.length;
+                            for (let i = 0; i < formatted.length; i++) {
+                                if (/\d/.test(formatted[i])) seen++;
+                                if (seen >= digitsBeforeCursor) { pos = i + 1; break; }
+                            }
+                            el.setSelectionRange(pos, pos);
+                        }
+                    }
+                });
+            });
+        }
+
         // Inisialisasi Saat Halaman Terbuka
         document.addEventListener("DOMContentLoaded", function() {
+            bindRupiahKlienInputs();
             fetchSemuaData();
             document.getElementById('klienForm').addEventListener('submit', handleKlienSubmit);
             document.getElementById('vendorForm').addEventListener('submit', handleVendorSubmit);
@@ -1232,6 +1273,7 @@
                     appState.attire = data.attire || [];
                     appState.tim = data.tim || [];
                     appState.pembayaran = data.pembayaran || [];
+                    appState.penugasanVendor = data.penugasanVendor || [];
 
                     // Panggil sistem render terpadu berbasis pagination awal
                     resetKlienPageAndRender();
@@ -1468,13 +1510,23 @@
                 return;
             }
             container.innerHTML = appState.vendor.map(v => `
-                <div class="form-check mb-1">
-                    <input class="form-check-input client-vendor-cb" type="checkbox" value="${htmlEscape(v.Nama_Vendor)}" id="cbVendor_${v.ID}">
-                    <label class="form-check-label small" for="cbVendor_${v.ID}">
-                        <strong>${htmlEscape(v.Nama_Vendor)}</strong> <span class="text-muted">(${htmlEscape(v.Bidang)})</span>
-                    </label>
+                <div class="border rounded p-2 mb-2 bg-white vendor-assignment-item">
+                    <div class="form-check">
+                        <input class="form-check-input client-vendor-cb" type="checkbox" value="${htmlEscape(v.Nama_Vendor)}" data-vendor-id="${htmlEscape(v.ID)}" id="cbVendor_${v.ID}" onchange="toggleVendorPackage('${htmlEscape(v.ID)}')">
+                        <label class="form-check-label small" for="cbVendor_${v.ID}"><strong>${htmlEscape(v.Nama_Vendor)}</strong> <span class="text-muted">(${htmlEscape(v.Bidang)})</span></label>
+                    </div>
+                    <div class="mt-2 ms-4 d-none" id="vendorPackageWrap_${v.ID}">
+                        <label class="form-label small mb-1">Catatan / Paket untuk ${htmlEscape(v.Nama_Vendor)}</label>
+                        <input type="text" class="form-control form-control-sm vendor-package-input" id="vendorPackage_${v.ID}" data-vendor-id="${htmlEscape(v.ID)}" placeholder="Contoh: Paket Bronze Foto">
+                    </div>
                 </div>
             `).join('');
+        }
+
+        function toggleVendorPackage(vendorId) {
+            const cb = document.getElementById('cbVendor_'+vendorId);
+            const wrap = document.getElementById('vendorPackageWrap_'+vendorId);
+            if (wrap) wrap.classList.toggle('d-none', !cb || !cb.checked);
         }
 
         function handleKlienSubmit(e) {
@@ -1486,8 +1538,15 @@
                 selectedVendors.push(cb.value);
             });
 
+            const penugasanVendor = [];
+            document.querySelectorAll('.client-vendor-cb:checked').forEach(cb => {
+                const vendorId = cb.dataset.vendorId;
+                const vendor = appState.vendor.find(v => String(v.ID) === String(vendorId));
+                penugasanVendor.push({id_vendor:vendorId,nama_vendor:vendor ? vendor.Nama_Vendor : cb.value,paket_vendor:(document.getElementById('vendorPackage_'+vendorId)?.value || '').trim()});
+            });
             const payload = {
                 id: id,
+                penugasan_vendor: penugasanVendor,
                 nama: document.getElementById('klienNama').value,
                 alamat: document.getElementById('klienAlamat').value,
                 no_whatsapp: document.getElementById('klienWa').value,
@@ -1495,9 +1554,9 @@
                 jam_mulai: document.getElementById('klienJamMulai').value,
                 jam_selesai: document.getElementById('klienJamSelesai').value,
                 paket: document.getElementById('klienPaket').value,
-                harga: Number(document.getElementById('klienHarga').value),
-                transport: Number(document.getElementById('klienTransport').value),
-                dp: Number(document.getElementById('klienDp').value),
+                harga: parseRupiahInput(document.getElementById('klienHarga').value),
+                transport: parseRupiahInput(document.getElementById('klienTransport').value),
+                dp: parseRupiahInput(document.getElementById('klienDp').value),
                 vendor: selectedVendors.join(', '),
                 catatan: document.getElementById('klienCatatan').value
             };
@@ -1560,14 +1619,19 @@
     document.getElementById('klienJamMulai').value = normalisasiJamInput(ambilNilaiJam(k, 'Jam_Mulai'));
     document.getElementById('klienJamSelesai').value = normalisasiJamInput(ambilNilaiJam(k, 'Jam_Selesai'));
     document.getElementById('klienPaket').value = k.Paket;
-    document.getElementById('klienHarga').value = k.Harga;
-    document.getElementById('klienTransport').value = k.Transport;
-    document.getElementById('klienDp').value = k.DP;
+    document.getElementById('klienHarga').value = formatRupiahInput(k.Harga);
+    document.getElementById('klienTransport').value = formatRupiahInput(k.Transport);
+    document.getElementById('klienDp').value = formatRupiahInput(k.DP);
     document.getElementById('klienCatatan').value = k.Catatan;
 
-    // Mengisi checkbox vendor
+    // Mengisi checklist vendor beserta catatan paket per vendor.
+    const assignments = (appState.penugasanVendor || []).filter(a => String(a.ID_Klien) === String(k.ID));
     document.querySelectorAll('.client-vendor-cb').forEach(cb => {
-        cb.checked = k.Vendor && k.Vendor.split(', ').includes(cb.value);
+        const match = assignments.find(a => String(a.ID_Vendor) === String(cb.dataset.vendorId));
+        cb.checked = match ? true : (k.Vendor && k.Vendor.split(', ').includes(cb.value));
+        toggleVendorPackage(cb.dataset.vendorId);
+        const input = document.getElementById('vendorPackage_'+cb.dataset.vendorId);
+        if (input) input.value = match ? (match.Paket_Vendor || '') : '';
     });
 
     document.getElementById('formKlienHeader').innerText = "Ubah Data Klien";
@@ -1594,7 +1658,7 @@
         function resetFormKlien() {
             document.getElementById('klienForm').reset();
             document.getElementById('klienId').value = "";
-            document.querySelectorAll('.client-vendor-cb').forEach(cb => cb.checked = false);
+            document.querySelectorAll('.client-vendor-cb').forEach(cb => { cb.checked = false; toggleVendorPackage(cb.dataset.vendorId); const inp=document.getElementById('vendorPackage_'+cb.dataset.vendorId); if(inp) inp.value=''; });
             document.getElementById('formKlienHeader').innerText = "Input Data Klien";
             document.getElementById('btnSubmitKlien').innerText = "Simpan Klien";
         }
@@ -1733,6 +1797,7 @@
                         </td>
                         <td class="text-center">
                             <div class="btn-group">
+                                <button type="button" class="btn btn-sm btn-success" onclick="bukaKirimJadwalVendor('${v.ID}')" title="Kirim Jadwal"><i class="fa-brands fa-whatsapp"></i></button>
                                 <button type="button" class="btn btn-sm btn-outline-warning" onclick="editVendor('${v.ID}')" title="Edit Vendor">
                                     <i class="fa-solid fa-pen"></i>
                                 </button>
@@ -1744,6 +1809,36 @@
                     </tr>
                 `;
             });
+        }
+
+        let jadwalVendorHasil = [];
+        function bukaKirimJadwalVendor(id) {
+            const v=appState.vendor.find(x=>String(x.ID)===String(id)); if(!v) return;
+            document.getElementById('jadwalVendorId').value=v.ID;
+            document.getElementById('jadwalVendorNama').textContent=v.Nama_Vendor+' · '+(v.Bidang||'');
+            document.getElementById('jadwalVendorMulai').value=''; document.getElementById('jadwalVendorSelesai').value='';
+            document.getElementById('jadwalVendorPreview').innerHTML=''; jadwalVendorHasil=[];
+            document.getElementById('btnBukaWaVendor').disabled=true;
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('modalKirimJadwalVendor')).show();
+        }
+        function formatTanggalVendor(iso) { const d=parseLocalDate(iso); return d?d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):iso; }
+        function pratinjauJadwalVendor() {
+            const vendorId=document.getElementById('jadwalVendorId').value, from=document.getElementById('jadwalVendorMulai').value, to=document.getElementById('jadwalVendorSelesai').value;
+            if(!from||!to||from>to){alert('Isi rentang tanggal dengan benar.');return;}
+            const rows=(appState.penugasanVendor||[]).filter(a=>String(a.ID_Vendor)===String(vendorId)).map(a=>{const k=appState.klien.find(x=>String(x.ID)===String(a.ID_Klien));return k?{k,a}:null;}).filter(x=>x&&String(x.k.Tanggal_Acara||'').slice(0,10)>=from&&String(x.k.Tanggal_Acara||'').slice(0,10)<=to).sort((x,y)=>String(x.k.Tanggal_Acara).localeCompare(String(y.k.Tanggal_Acara)));
+            jadwalVendorHasil=rows;
+            if(!rows.length){document.getElementById('jadwalVendorPreview').innerHTML='<div class="alert alert-warning mb-0">Tidak ada klien yang ditugaskan kepada vendor ini pada rentang tanggal tersebut.</div>';document.getElementById('btnBukaWaVendor').disabled=true;return;}
+            const kosong=rows.filter(x=>!String(x.a.Paket_Vendor||'').trim());
+            document.getElementById('jadwalVendorPreview').innerHTML=`<div class="alert alert-info py-2">Ditemukan <b>${rows.length} klien</b>${kosong.length?` · <b class="text-danger">${kosong.length} catatan paket kosong</b>`:''}</div>`+rows.map(x=>`<div class="border-bottom py-2"><b>${formatTanggalVendor(x.k.Tanggal_Acara)}</b> - ${htmlEscape(x.k.Nama)} - ${htmlEscape(x.k.Alamat||'-')} - (${htmlEscape(x.a.Paket_Vendor||'PAKET BELUM DIISI')})</div>`).join('');
+            document.getElementById('btnBukaWaVendor').disabled=kosong.length>0;
+        }
+        function kirimJadwalVendorWA() {
+            if(!jadwalVendorHasil.length)return;
+            const v=appState.vendor.find(x=>String(x.ID)===String(document.getElementById('jadwalVendorId').value)); if(!v||!v.WhatsApp){alert('Nomor WhatsApp vendor belum tersedia.');return;}
+            const from=document.getElementById('jadwalVendorMulai').value,to=document.getElementById('jadwalVendorSelesai').value;
+            const pesan=['JADWAL KLIEN NURFITRI MAKEUP','Periode '+formatTanggalVendor(from)+' s.d. '+formatTanggalVendor(to),'',...jadwalVendorHasil.map(x=>formatTanggalVendor(x.k.Tanggal_Acara)+' - '+x.k.Nama+' - '+(x.k.Alamat||'-')+' - ('+x.a.Paket_Vendor+')'),'','Mohon diperhatikan jadwal dan paket pekerjaan masing-masing klien.','Terima kasih.','Nurfitri Makeup'].join('\n');
+            const nomor=cleanWaNumber(v.WhatsApp); if(!nomor){alert('Nomor WhatsApp vendor tidak valid.');return;}
+            window.open('https://wa.me/'+nomor+'?text='+encodeURIComponent(pesan),'_blank');
         }
 
         function handleVendorSubmit(e) {
@@ -2815,7 +2910,39 @@ function prosesBagikanWAKlien() {
         function renderPaymentHistoryList(containerId,items,emptyText){
             const el=document.getElementById(containerId);if(!el)return;
             if(!items.length){el.innerHTML=`<div class="payment-history-empty">${htmlEscape(emptyText)}</div>`;return;}
-            el.innerHTML=items.map(item=>`<div class="payment-history-item"><span class="history-label">${htmlEscape(item.label)} <span class="text-muted">(${htmlEscape(item.date)})</span></span><span class="history-amount">${rupiah(item.amount)}</span></div>`).join('');
+            el.innerHTML=items.map(item=>{
+                const editing=String(window.editingBillPaymentId||'')===String(item.id||'');
+                if(editing){
+                    return `<div class="border rounded p-2 mb-2 bg-light" id="billEdit-${htmlEscape(item.id)}">
+                        <div class="small fw-semibold mb-2">Edit ${htmlEscape(item.label)}</div>
+                        <div class="row g-2">
+                            <div class="col-6"><label class="form-label small mb-1">Tanggal</label><input type="date" class="form-control form-control-sm" id="billDate-${htmlEscape(item.id)}" value="${htmlEscape(item.rawDate||'')}"></div>
+                            <div class="col-6"><label class="form-label small mb-1">Nominal (Rp)</label><input type="number" min="1" step="1" class="form-control form-control-sm" id="billAmount-${htmlEscape(item.id)}" value="${Number(item.amount||0)}"></div>
+                            <div class="col-6"><label class="form-label small mb-1">Metode</label><select class="form-select form-select-sm" id="billMethod-${htmlEscape(item.id)}">${['Transfer','Tunai','QRIS','Belum dicatat','Lainnya'].map(x=>`<option ${String(item.method||'Belum dicatat')===x?'selected':''}>${x}</option>`).join('')}</select></div>
+                            <div class="col-6"><label class="form-label small mb-1">Keterangan</label><input class="form-control form-control-sm" id="billType-${htmlEscape(item.id)}" value="${htmlEscape(item.type||'Cicilan')}" ${String(item.type)==='DP Awal'?'readonly':''}></div>
+                            <div class="col-12"><label class="form-label small mb-1">Catatan</label><textarea class="form-control form-control-sm" rows="2" id="billNote-${htmlEscape(item.id)}">${htmlEscape(item.note||'')}</textarea></div>
+                        </div>
+                        <div class="d-flex gap-2 justify-content-end mt-2"><button type="button" class="btn btn-sm btn-primary" onclick="saveBillTransaction('${htmlEscape(item.id)}')">Simpan</button><button type="button" class="btn btn-sm btn-outline-secondary" onclick="cancelBillTransactionEdit()">Batal</button></div>
+                    </div>`;
+                }
+                return `<div class="payment-history-item align-items-center"><div class="flex-grow-1"><span class="history-label">${htmlEscape(item.label)} <span class="text-muted">(${htmlEscape(item.date)})</span></span><div class="small text-muted">${htmlEscape(item.method||'')} ${item.note?'· '+htmlEscape(item.note):''}</div></div><span class="history-amount me-2">${rupiah(item.amount)}</span><button type="button" class="btn btn-sm btn-outline-primary" title="Edit transaksi" onclick="editBillTransaction('${htmlEscape(item.id)}')"><i class="fa-solid fa-pen"></i></button></div>`;
+            }).join('');
+        }
+        window.editingBillPaymentId='';
+        function editBillTransaction(id){window.editingBillPaymentId=String(id);updatePaymentClientSummary();}
+        function cancelBillTransactionEdit(){window.editingBillPaymentId='';updatePaymentClientSummary();}
+        function saveBillTransaction(id){
+            const p=(appState.pembayaran||[]).find(x=>String(x.ID_Pembayaran)===String(id));if(!p)return;
+            const nominal=Number(document.getElementById('billAmount-'+id).value);
+            const tanggal=document.getElementById('billDate-'+id).value;
+            if(!tanggal||!Number.isFinite(nominal)||nominal<=0){alert('Tanggal dan nominal pembayaran harus diisi dengan benar.');return;}
+            const payload={id:p.ID_Pembayaran,id_klien:p.ID_Klien,tanggal_bayar:tanggal,nominal:nominal,
+                keterangan:String(p.Keterangan)==='DP Awal'?'DP Awal':document.getElementById('billType-'+id).value,
+                metode:document.getElementById('billMethod-'+id).value,catatan:document.getElementById('billNote-'+id).value};
+            showLoading(true);
+            fetch(urlGAS,{method:'POST',body:JSON.stringify({action:'updatePayment',payload:payload})})
+            .then(r=>r.json()).then(res=>{alert(res.message);if(res.status==='success'){window.editingBillPaymentId='';fetchSemuaData(p.ID_Klien);}})
+            .catch(e=>alert('Gagal memperbarui transaksi: '+e)).finally(()=>showLoading(false));
         }
         function updatePaymentClientSummary(){
             const id=document.getElementById('paymentClient').value,k=(appState.klien||[]).find(x=>String(x.ID)===String(id));
@@ -2823,13 +2950,13 @@ function prosesBagikanWAKlien() {
             const clientPayments=k?(appState.pembayaran||[]).filter(p=>String(p.ID_Klien)===String(k.ID)):[];
             const initialRows=clientPayments.filter(p=>String(p.Keterangan||'').trim().toLowerCase()==='dp awal').sort((a,b)=>String(a.Tanggal_Bayar||'').localeCompare(String(b.Tanggal_Bayar||'')));
             const initialAmount=initialRows.length?initialRows.reduce((sum,p)=>sum+Number(p.Nominal||0),0):Number(k?k.DP:0);
-            const initialHistory=initialRows.length?initialRows.map(p=>({label:'DP Awal',date:formatPaymentHistoryDate(p.Tanggal_Bayar),amount:Number(p.Nominal||0)})):(initialAmount>0?[{label:'DP Awal',date:'Tanggal belum tercatat',amount:initialAmount}]:[]);
+            const initialHistory=initialRows.length?initialRows.map(p=>({id:p.ID_Pembayaran,type:'DP Awal',label:'DP Awal',rawDate:p.Tanggal_Bayar||'',date:formatPaymentHistoryDate(p.Tanggal_Bayar),amount:Number(p.Nominal||0),method:p.Metode,note:p.Catatan})):(initialAmount>0?[{label:'DP Awal',date:'Tanggal belum tercatat',amount:initialAmount}]:[]);
             const otherRows=clientPayments.filter(p=>String(p.Keterangan||'').trim().toLowerCase()!=='dp awal').sort((a,b)=>String(a.Tanggal_Bayar||'').localeCompare(String(b.Tanggal_Bayar||'')));
             let installmentNumber=0;
             const paymentHistory=otherRows.map(p=>{
                 const type=String(p.Keterangan||'Cicilan').trim();
                 const label=type.toLowerCase()==='cicilan'?`Cicilan ${++installmentNumber}`:type;
-                return {label,date:formatPaymentHistoryDate(p.Tanggal_Bayar),amount:Number(p.Nominal||0)};
+                return {id:p.ID_Pembayaran,type:p.Keterangan||'Cicilan',label,rawDate:p.Tanggal_Bayar||'',date:formatPaymentHistoryDate(p.Tanggal_Bayar),amount:Number(p.Nominal||0),method:p.Metode,note:p.Catatan};
             });
             document.getElementById('paymentBillPackage').textContent=k?(k.Paket||'-'):'-';
             document.getElementById('paymentBillPrice').textContent=rupiah(k?k.Harga:0);
@@ -2854,7 +2981,6 @@ function prosesBagikanWAKlien() {
         }
         function editPayment(id){
             const p=(appState.pembayaran||[]).find(x=>String(x.ID_Pembayaran)===String(id));if(!p)return;
-            if(String(p.Keterangan)==='DP Awal'){alert('DP Awal berasal dari migrasi data lama. Ubah melalui kolom DP pada Data Klien.');return;}
             document.getElementById('paymentId').value=p.ID_Pembayaran;
             setPaymentClientPeriodFromClient(p.ID_Klien);
             document.getElementById('paymentClient').value=p.ID_Klien;document.getElementById('paymentDate').value=p.Tanggal_Bayar||'';
