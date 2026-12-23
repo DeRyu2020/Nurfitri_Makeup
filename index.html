@@ -906,6 +906,174 @@
         #attireFormModal .modal-body .text-muted { color:#674b56 !important; }
         @media(max-width:599.98px){ #klien-pane{padding:9px;border-radius:12px} #attireFormModal .modal-body h5{font-size:.92rem} }
 
+/* ============================================================
+   POPUP PILIHAN KLIEN KALENDER (2+ KLIEN) — PORTRAIT TABLET READY
+   ============================================================ */
+.calendar-more-btn {
+    display: block;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    padding: 2px 4px;
+    margin-top: 2px;
+    font-size: .68rem;
+    font-weight: 700;
+    border-radius: 5px;
+    cursor: pointer;
+}
+body[data-nm-theme="plum"] #kalender-pane .calendar-more-btn { color: #44345f !important; }
+body[data-nm-theme="rose"] #kalender-pane .calendar-more-btn { color: #71364f !important; }
+body[data-nm-theme="sage"] #kalender-pane .calendar-more-btn { color: #314b39 !important; }
+
+#kalenderClientPopupModal .modal-dialog {
+    width: auto;
+    max-width: min(92vw, 440px);
+    margin: 1rem auto;
+}
+#kalenderClientPopupModal .modal-content {
+    border-radius: 18px !important;
+    max-height: calc(100dvh - 2rem);
+    overflow: hidden;
+}
+#kalenderClientPopupModal .modal-body {
+    padding: 16px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+.nm-cal-picker-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.nm-cal-picker-btn {
+    width: 100%;
+    min-height: 74px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 1.5px solid transparent;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+.nm-cal-picker-btn:active { transform: scale(0.985); }
+.nm-cal-picker-name {
+    font-size: 1.02rem;
+    font-weight: 800;
+    line-height: 1.25;
+    margin-bottom: 4px;
+}
+.nm-cal-picker-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    font-size: .84rem;
+    line-height: 1.3;
+}
+.nm-cal-picker-chevron {
+    flex: 0 0 auto;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.nm-cal-picker-btn.is-conflict { border-color: #dc3545 !important; }
+
+/* Tema Plum */
+body[data-nm-theme="plum"] #kalenderClientPopupModal .modal-content {
+    background: linear-gradient(155deg, #2b1d3b 0%, #1b1226 100%) !important;
+    color: #f7edf4 !important;
+    border: 1px solid rgba(226, 194, 255, .28) !important;
+}
+body[data-nm-theme="plum"] #kalenderClientPopupModal .modal-header {
+    background: linear-gradient(110deg, #563b83, #7e57b5) !important;
+    color: #fff !important;
+    border-bottom: 1px solid rgba(255, 255, 255, .14) !important;
+}
+body[data-nm-theme="plum"] .nm-cal-picker-btn {
+    background: #36254b;
+    border-color: #8c6db5;
+    color: #fbf6ff;
+}
+body[data-nm-theme="plum"] .nm-cal-picker-btn:hover {
+    background: #473161;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .28);
+}
+body[data-nm-theme="plum"] .nm-cal-picker-meta { color: #e2d3f3; }
+body[data-nm-theme="plum"] .nm-cal-picker-chevron { background: rgba(255, 255, 255, .14); color: #fff; }
+body[data-nm-theme="plum"] #kalenderClientPopupModal .modal-footer {
+    background: #221730 !important;
+    border-top: 1px solid rgba(226, 194, 255, .18) !important;
+}
+
+/* Tema Rose */
+body[data-nm-theme="rose"] #kalenderClientPopupModal .modal-content {
+    background: linear-gradient(155deg, #fffdfd 0%, #f9eaf0 100%) !important;
+    color: #30202a !important;
+    border: 1px solid #e6c3d1 !important;
+}
+body[data-nm-theme="rose"] #kalenderClientPopupModal .modal-header {
+    background: linear-gradient(110deg, #71364f, #a94f78) !important;
+    color: #fff !important;
+}
+body[data-nm-theme="rose"] .nm-cal-picker-btn {
+    background: #ffffff;
+    border-color: #dfadc2;
+    color: #4f2337;
+}
+body[data-nm-theme="rose"] .nm-cal-picker-btn:hover {
+    background: #fff2f7;
+    border-color: #a94f78;
+    box-shadow: 0 6px 18px rgba(113, 54, 79, .14);
+}
+body[data-nm-theme="rose"] .nm-cal-picker-meta { color: #765060; }
+body[data-nm-theme="rose"] .nm-cal-picker-chevron { background: #f4dce6; color: #71364f; }
+body[data-nm-theme="rose"] #kalenderClientPopupModal .modal-footer {
+    background: #f8eaf0 !important;
+    border-top: 1px solid #e8cbd6 !important;
+}
+
+/* Tema Sage */
+body[data-nm-theme="sage"] #kalenderClientPopupModal .modal-content {
+    background: linear-gradient(155deg, #fffefa 0%, #edf1e7 100%) !important;
+    color: #243328 !important;
+    border: 1px solid #cbd8c3 !important;
+}
+body[data-nm-theme="sage"] #kalenderClientPopupModal .modal-header {
+    background: linear-gradient(110deg, #263f32, #45634d) !important;
+    color: #fff !important;
+}
+body[data-nm-theme="sage"] .nm-cal-picker-btn {
+    background: #ffffff;
+    border-color: #b7c8b0;
+    color: #263f32;
+}
+body[data-nm-theme="sage"] .nm-cal-picker-btn:hover {
+    background: #f2f6ee;
+    border-color: #45634d;
+    box-shadow: 0 6px 18px rgba(38, 63, 50, .13);
+}
+body[data-nm-theme="sage"] .nm-cal-picker-meta { color: #546858; }
+body[data-nm-theme="sage"] .nm-cal-picker-chevron { background: #e3ece0; color: #263f32; }
+body[data-nm-theme="sage"] #kalenderClientPopupModal .modal-footer {
+    background: #edf1e7 !important;
+    border-top: 1px solid #d5ddcc !important;
+}
+
+@media (max-width: 767.98px) and (orientation: portrait) {
+    #kalenderClientPopupModal .modal-dialog {
+        max-width: calc(100vw - 1.25rem);
+        margin: .65rem auto;
+    }
+    .nm-cal-picker-list { gap: 14px; }
+    .nm-cal-picker-btn { min-height: 78px; padding: 15px 16px; }
+}
 </style>
 <style>
 
@@ -1314,6 +1482,143 @@ body[data-nm-theme="sage"] #dashboard-pane>.d-flex .text-muted{color:#617060!imp
 body[data-nm-theme="sage"] #kalender-pane .calendar-weekday{color:#314b39!important;background:linear-gradient(105deg,#e6ecdf,#f5f4e9)!important;border:1px solid #d5ddcc!important;font-weight:800!important;}
 body[data-nm-theme="sage"] #tim-pane .card-header .text-white-50{color:#314b39!important;opacity:1!important;font-weight:800!important;}
 @media(max-width:991.98px){body[data-nm-theme="sage"] #muaTabs{background:linear-gradient(160deg,#fffef9,#f0f2e9)!important;}}
+
+/* ============================================================
+   TEMA PLUM — KONTRAST PUTIH RIWAYAT PEMBAYARAN & EDIT PEMBAYARAN
+   ============================================================ */
+body:not([data-nm-theme="rose"]):not([data-nm-theme="sage"]) #pembayaran-pane .payment-summary,
+body:not([data-nm-theme="rose"]):not([data-nm-theme="sage"]) #pembayaran-pane .payment-summary-modern,
+body[data-nm-theme="plum"] #pembayaran-pane .payment-summary,
+body[data-nm-theme="plum"] #pembayaran-pane .payment-summary-modern {
+    background: linear-gradient(155deg, #271a38 0%, #1a1126 100%) !important;
+    border: 1px solid rgba(226, 194, 255, .24) !important;
+    color: #ffffff !important;
+}
+
+body:not([data-nm-theme="rose"]):not([data-nm-theme="sage"]) #pembayaran-pane .bill-section,
+body[data-nm-theme="plum"] #pembayaran-pane .bill-section {
+    border-bottom-color: rgba(236, 126, 174, .22) !important;
+}
+
+body:not([data-nm-theme="rose"]):not([data-nm-theme="sage"]) #pembayaran-pane .bill-section-title,
+body:not([data-nm-theme="rose"]):not([data-nm-theme="sage"]) #pembayaran-pane .bill-section-title strong,
+body:not([data-nm-theme="rose"]):not([data-nm-theme="sage"]) #pembayaran-pane .bill-row,
+body:not([data-nm-theme="rose"]):not([data-nm-theme="sage"]) #pembayaran-pane .bill-row > span,
+body:not([data-nm-theme="rose"]):not([data-nm-theme="sage"]) #pembayaran-pane .bill-row > strong,
+body:not([data-nm-theme="rose"]):not([data-nm-theme="sage"]) #pembayaran-pane .payment-history-list,
+body:not([data-nm-theme="rose"]):not([data-nm-theme="sage"]) #pembayaran-pane .payment-history-item .history-label,
+body:not([data-nm-theme="rose"]):not([data-nm-theme="sage"]) #pembayaran-pane .payment-history-item .history-amount,
+body:not([data-nm-theme="rose"]):not([data-nm-theme="sage"]) #pembayaran-pane .payment-history-empty,
+body:not([data-nm-theme="rose"]):not([data-nm-theme="sage"]) #pembayaran-pane .bill-remaining-amount,
+body[data-nm-theme="plum"] #pembayaran-pane .bill-section-title,
+body[data-nm-theme="plum"] #pembayaran-pane .bill-section-title strong,
+body[data-nm-theme="plum"] #pembayaran-pane .bill-row,
+body[data-nm-theme="plum"] #pembayaran-pane .bill-row > span,
+body[data-nm-theme="plum"] #pembayaran-pane .bill-row > strong,
+body[data-nm-theme="plum"] #pembayaran-pane .payment-history-list,
+body[data-nm-theme="plum"] #pembayaran-pane .payment-history-item .history-label,
+body[data-nm-theme="plum"] #pembayaran-pane .payment-history-item .history-amount,
+body[data-nm-theme="plum"] #pembayaran-pane .payment-history-empty,
+body[data-nm-theme="plum"] #pembayaran-pane .bill-remaining-amount {
+    color: #ffffff !important;
+}
+
+body:not([data-nm-theme="rose"]):not([data-nm-theme="sage"]) #pembayaran-pane .bill-section-letter,
+body[data-nm-theme="plum"] #pembayaran-pane .bill-section-letter {
+    background: rgba(236, 126, 174, .22) !important;
+    color: #ffffff !important;
+}
+
+body:not([data-nm-theme="rose"]):not([data-nm-theme="sage"]) #pembayaran-pane .payment-history-item,
+body[data-nm-theme="plum"] #pembayaran-pane .payment-history-item {
+    background: rgba(255, 255, 255, .07) !important;
+    border-left-color: #ec7eae !important;
+}
+
+body:not([data-nm-theme="rose"]):not([data-nm-theme="sage"]) #pembayaran-pane .bill-total-row,
+body:not([data-nm-theme="rose"]):not([data-nm-theme="sage"]) #pembayaran-pane .bill-paid-row,
+body[data-nm-theme="plum"] #pembayaran-pane .bill-total-row,
+body[data-nm-theme="plum"] #pembayaran-pane .bill-paid-row {
+    border-top-color: rgba(255, 255, 255, .24) !important;
+}
+
+body:not([data-nm-theme="rose"]):not([data-nm-theme="sage"]) #pembayaran-pane .bill-remaining-wrap,
+body[data-nm-theme="plum"] #pembayaran-pane .bill-remaining-wrap {
+    background: rgba(255, 255, 255, .08) !important;
+    border: 1px solid rgba(226, 194, 255, .2) !important;
+}
+
+body:not([data-nm-theme="rose"]):not([data-nm-theme="sage"]) #pembayaran-pane .text-muted,
+body:not([data-nm-theme="rose"]):not([data-nm-theme="sage"]) #pembayaran-pane .form-text,
+body:not([data-nm-theme="rose"]):not([data-nm-theme="sage"]) #pembayaran-pane .small.text-muted,
+body[data-nm-theme="plum"] #pembayaran-pane .text-muted,
+body[data-nm-theme="plum"] #pembayaran-pane .form-text,
+body[data-nm-theme="plum"] #pembayaran-pane .small.text-muted {
+    color: #f3e8f8 !important;
+}
+
+/* ============================================================
+   TEMA PLUM — POPUP / MODAL EDIT PEMBAYARAN (LABEL & FIELD PUTIH)
+   ============================================================ */
+body:not([data-nm-theme="rose"]):not([data-nm-theme="sage"]) .modal.show .modal-content,
+body[data-nm-theme="plum"] .modal.show .modal-content {
+    background: linear-gradient(155deg, #2b1d3b 0%, #191024 100%) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(226, 194, 255, .28) !important;
+}
+
+body:not([data-nm-theme="rose"]):not([data-nm-theme="sage"]) .modal.show .modal-header,
+body:not([data-nm-theme="rose"]):not([data-nm-theme="sage"]) .modal.show .modal-body,
+body:not([data-nm-theme="rose"]):not([data-nm-theme="sage"]) .modal.show .modal-footer,
+body[data-nm-theme="plum"] .modal.show .modal-header,
+body[data-nm-theme="plum"] .modal.show .modal-body,
+body[data-nm-theme="plum"] .modal.show .modal-footer {
+    color: #ffffff !important;
+}
+
+body:not([data-nm-theme="rose"]):not([data-nm-theme="sage"]) .modal.show label,
+body:not([data-nm-theme="rose"]):not([data-nm-theme="sage"]) .modal.show .form-label,
+body:not([data-nm-theme="rose"]):not([data-nm-theme="sage"]) .modal.show .col-form-label,
+body:not([data-nm-theme="rose"]):not([data-nm-theme="sage"]) .modal.show .form-text,
+body:not([data-nm-theme="rose"]):not([data-nm-theme="sage"]) .modal.show .text-muted,
+body:not([data-nm-theme="rose"]):not([data-nm-theme="sage"]) .modal.show .small,
+body[data-nm-theme="plum"] .modal.show label,
+body[data-nm-theme="plum"] .modal.show .form-label,
+body[data-nm-theme="plum"] .modal.show .col-form-label,
+body[data-nm-theme="plum"] .modal.show .form-text,
+body[data-nm-theme="plum"] .modal.show .text-muted,
+body[data-nm-theme="plum"] .modal.show .small {
+    color: #ffffff !important;
+}
+
+body:not([data-nm-theme="rose"]):not([data-nm-theme="sage"]) .modal.show .form-control,
+body:not([data-nm-theme="rose"]):not([data-nm-theme="sage"]) .modal.show .form-select,
+body:not([data-nm-theme="rose"]):not([data-nm-theme="sage"]) .modal.show input,
+body:not([data-nm-theme="rose"]):not([data-nm-theme="sage"]) .modal.show select,
+body:not([data-nm-theme="rose"]):not([data-nm-theme="sage"]) .modal.show textarea,
+body[data-nm-theme="plum"] .modal.show .form-control,
+body[data-nm-theme="plum"] .modal.show .form-select,
+body[data-nm-theme="plum"] .modal.show input,
+body[data-nm-theme="plum"] .modal.show select,
+body[data-nm-theme="plum"] .modal.show textarea {
+    background-color: #191024 !important;
+    color: #ffffff !important;
+    border-color: rgba(226, 194, 255, .32) !important;
+    -webkit-text-fill-color: #ffffff !important;
+}
+
+body:not([data-nm-theme="rose"]):not([data-nm-theme="sage"]) .modal.show ::placeholder,
+body[data-nm-theme="plum"] .modal.show ::placeholder {
+    color: rgba(255, 255, 255, .65) !important;
+    opacity: 1 !important;
+}
+
+body:not([data-nm-theme="rose"]):not([data-nm-theme="sage"]) .modal.show .input-group-text,
+body[data-nm-theme="plum"] .modal.show .input-group-text {
+    background-color: #2d1d40 !important;
+    color: #ffffff !important;
+    border-color: rgba(226, 194, 255, .32) !important;
+}
 </style>
 
 <script id="nurfitri-theme-switcher-script">
@@ -2077,7 +2382,26 @@ body[data-nm-theme="sage"] #tim-pane #tugasKlienTableBody .nm-assignment-team * 
 
             </div>
         </div>
-
+<!-- Popup Pilihan Klien Kalender (2+ klien pada satu tanggal) -->
+<div class="modal fade" id="kalenderClientPopupModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title mb-0"><i class="fa-solid fa-calendar-day me-2"></i><span id="kalenderPopupTitle">Jadwal Tanggal</span></h5>
+                    <div class="small opacity-75" id="kalenderPopupSubtitle">Pilih klien untuk melihat rincian lengkap</div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body">
+                <div class="nm-cal-picker-list" id="kalenderPopupList"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary w-100" data-bs-dismiss="modal">Tutup</button>
+            </div>
+        </div>
+    </div>
+</div>
         <div class="modal fade" id="detailKlienModal" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-lg modal-dialog-centered">
                 <div class="modal-content">
@@ -4332,6 +4656,143 @@ function prosesBagikanWAKlien() {
             const pd=document.getElementById('paymentDate');if(pd)pd.value=isoLocalDate(new Date());
             fillPeriodFilters();
         });
+
+let pendingDetailClientId = null;
+
+document.addEventListener("DOMContentLoaded", function () {
+    const pickerEl = document.getElementById('kalenderClientPopupModal');
+    if (pickerEl && !pickerEl.dataset.nmPickerBound) {
+        pickerEl.dataset.nmPickerBound = '1';
+        pickerEl.addEventListener('hidden.bs.modal', function () {
+            if (pendingDetailClientId) {
+                const targetId = pendingDetailClientId;
+                pendingDetailClientId = null;
+                showKlienDetail(targetId);
+            }
+        });
+    }
+});
+
+function formatJamAcara(k) {
+    const mulai = String(k.Jam_Mulai || '').trim();
+    const selesai = String(k.Jam_Selesai || '').trim();
+    if (mulai && selesai) return `${mulai}–${selesai}`;
+    if (mulai) return `${mulai} WIB`;
+    return 'Jam belum diisi';
+}
+
+function handleCalendarChipClick(iso, clientId, count) {
+    if (Number(count) <= 1) {
+        showKlienDetail(clientId);
+        return;
+    }
+    openCalendarClientPicker(iso);
+}
+
+function openCalendarClientPicker(iso) {
+    const conflicts = getCalendarConflicts();
+    const events = (appState.klien || [])
+        .filter(k => isoLocalDate(parseLocalDate(k.Tanggal_Acara)) === iso)
+        .sort((a, b) =>
+            String(a.Jam_Mulai || '').localeCompare(String(b.Jam_Mulai || '')) ||
+            String(a.Nama || '').localeCompare(String(b.Nama || ''), 'id')
+        );
+
+    if (!events.length) return;
+    if (events.length === 1) {
+        showKlienDetail(events[0].ID);
+        return;
+    }
+
+    const dateObj = parseLocalDate(iso);
+    const dateLabel = dateObj
+        ? dateObj.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+        : iso;
+
+    document.getElementById('kalenderPopupTitle').textContent = dateLabel;
+    document.getElementById('kalenderPopupSubtitle').textContent = `${events.length} klien terjadwal pada tanggal ini`;
+
+    document.getElementById('kalenderPopupList').innerHTML = events.map(k => {
+        const isConflict = conflicts.has(String(k.ID));
+        return `
+            <button type="button" class="nm-cal-picker-btn ${isConflict ? 'is-conflict' : ''}" onclick="selectClientFromCalendarPopup('${htmlEscape(k.ID)}')">
+                <div class="min-w-0 flex-grow-1">
+                    <div class="nm-cal-picker-name">
+                        ${htmlEscape(k.Nama || '-')}
+                        ${isConflict ? '<span class="badge bg-danger ms-2">Benturan</span>' : ''}
+                    </div>
+                    <div class="nm-cal-picker-meta">
+                        <span><i class="fa-regular fa-clock me-1"></i>${htmlEscape(formatJamAcara(k))}</span>
+                        <span><i class="fa-solid fa-box-open me-1"></i>${htmlEscape(k.Paket || '-')}</span>
+                    </div>
+                </div>
+                <span class="nm-cal-picker-chevron"><i class="fa-solid fa-chevron-right"></i></span>
+            </button>
+        `;
+    }).join('');
+
+    pendingDetailClientId = null;
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('kalenderClientPopupModal')).show();
+}
+
+function selectClientFromCalendarPopup(clientId) {
+    pendingDetailClientId = clientId;
+    const modalEl = document.getElementById('kalenderClientPopupModal');
+    const inst = bootstrap.Modal.getInstance(modalEl);
+    if (inst) inst.hide();
+    else {
+        pendingDetailClientId = null;
+        showKlienDetail(clientId);
+    }
+}
+
+function renderCalendar() {
+    const year = calendarCursor.getFullYear(), month = calendarCursor.getMonth();
+    document.getElementById('calendarMonthLabel').textContent = calendarCursor.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+    const grid = document.getElementById('calendarGrid');
+    if (!grid) return;
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const days = new Date(year, month + 1, 0).getDate();
+    const prevDays = new Date(year, month, 0).getDate();
+    const conflicts = getCalendarConflicts();
+    const today = isoLocalDate(new Date());
+    let cells = '';
+
+    for (let i = 0; i < 42; i++) {
+        let day, d, muted = false;
+        if (i < firstDay) { day = prevDays - firstDay + i + 1; d = new Date(year, month - 1, day); muted = true; }
+        else if (i >= firstDay + days) { day = i - firstDay - days + 1; d = new Date(year, month + 1, day); muted = true; }
+        else { day = i - firstDay + 1; d = new Date(year, month, day); }
+
+        const iso = isoLocalDate(d);
+        const events = (appState.klien || []).filter(k => isoLocalDate(parseLocalDate(k.Tanggal_Acara)) === iso);
+        const chipsHtml = events.length === 1
+            ? `<button type="button" class="calendar-event-chip ${conflicts.has(String(events[0].ID)) ? 'conflict' : ''}" onclick="handleCalendarChipClick('${iso}','${htmlEscape(events[0].ID)}',1)">${htmlEscape(events[0].Nama)}</button>`
+            : events.slice(0, 3).map(k => `<button type="button" class="calendar-event-chip ${conflicts.has(String(k.ID)) ? 'conflict' : ''}" onclick="handleCalendarChipClick('${iso}','${htmlEscape(k.ID)}',${events.length})">${htmlEscape(k.Nama)}</button>`).join('');
+        const moreHtml = events.length > 3
+            ? `<button type="button" class="calendar-more-btn" onclick="openCalendarClientPicker('${iso}')">+${events.length - 3} lainnya</button>`
+            : '';
+
+        cells += `<div class="calendar-day ${muted ? 'muted' : ''} ${iso === today ? 'today' : ''}"><div class="day-number">${day}</div>${chipsHtml}${moreHtml}</div>`;
+    }
+    grid.innerHTML = cells;
+
+    const events = (appState.klien || [])
+        .filter(k => { const d = parseLocalDate(k.Tanggal_Acara); return d && d.getFullYear() === year && d.getMonth() === month; })
+        .sort((a, b) => String(a.Jam_Mulai || '').localeCompare(String(b.Jam_Mulai || '')));
+
+    document.getElementById('calendarScheduleBody').innerHTML = events.length ? events.map(k => {
+        const d = parseLocalDate(k.Tanggal_Acara);
+        const date = d ? d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
+        const time = k.Jam_Mulai ? htmlEscape(k.Jam_Mulai) + (k.Jam_Selesai ? '–' + htmlEscape(k.Jam_Selesai) : '') : 'Jam belum diisi';
+        const clash = conflicts.has(String(k.ID));
+        const status = clash
+            ? '<span class="badge bg-danger">Benturan tim</span>'
+            : (!k.Jam_Mulai || !k.Jam_Selesai ? '<span class="badge bg-warning text-dark">Jam belum lengkap</span>' : '<span class="badge bg-success">Terjadwal</span>');
+        return `<tr><td class="text-nowrap">${date}<div class="small text-muted">${time}</div></td><td><strong>${htmlEscape(k.Nama)}</strong></td><td>${htmlEscape(k.Alamat || '-')}</td><td>${htmlEscape(k.Tim_Ditugaskan || 'Belum ditugaskan')}</td><td>${status}</td><td><button class="btn btn-sm btn-outline-primary" onclick="showKlienDetail('${htmlEscape(k.ID)}')">Detail</button></td></tr>`;
+    }).join('') : '<tr><td colspan="6" class="text-center text-muted p-4">Tidak ada acara pada bulan ini.</td></tr>';
+}
 </script>
 
 <script>
@@ -4393,6 +4854,41 @@ body[data-nm-theme="rose"] #klien-pane {
 body[data-nm-theme="sage"] #klien-pane {
   background:linear-gradient(135deg,#f1f4eb 0%,#e5ebdd 52%,#d8e2d1 100%) !important;
   border-color:#cbd8c3 !important;
+}
+</style>
+<style id="nurfitri-plum-payment-edit-white">
+body[data-nm-theme="plum"] #pembayaran-pane .payment-summary-modern [id^="billEdit-"],
+body[data-nm-theme="plum"] #pembayaran-pane .payment-summary-modern .bg-light {
+  background: #241636 !important;
+  border-color: rgba(226, 194, 255, .32) !important;
+  color: #ffffff !important;
+}
+
+body[data-nm-theme="plum"] #pembayaran-pane .payment-summary-modern label,
+body[data-nm-theme="plum"] #pembayaran-pane .payment-summary-modern .form-label,
+body[data-nm-theme="plum"] #pembayaran-pane .payment-summary-modern [id^="billEdit-"] * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+body[data-nm-theme="plum"] #pembayaran-pane .payment-summary-modern input,
+body[data-nm-theme="plum"] #pembayaran-pane .payment-summary-modern select,
+body[data-nm-theme="plum"] #pembayaran-pane .payment-summary-modern textarea,
+body[data-nm-theme="plum"] #pembayaran-pane .payment-summary-modern .form-control,
+body[data-nm-theme="plum"] #pembayaran-pane .payment-summary-modern .form-select {
+  background-color: #160e22 !important;
+  color: #ffffff !important;
+  border-color: rgba(226, 194, 255, .36) !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+body[data-nm-theme="plum"] #pembayaran-pane .payment-summary-modern input[type="date"] {
+  color-scheme: dark;
+}
+
+body[data-nm-theme="plum"] #pembayaran-pane .payment-summary-modern ::placeholder {
+  color: rgba(255, 255, 255, .7) !important;
+  -webkit-text-fill-color: rgba(255, 255, 255, .7) !important;
 }
 </style>
 </body>
