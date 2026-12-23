@@ -4921,5 +4921,42 @@ body[data-nm-theme="plum"] #klien-pane .card-header span {
   opacity: 1 !important;
 }
 </style>
+<style id="nurfitri-vendor-checkbox-checked-fix">
+#vendorCheckboxesContainer .form-check-input.client-vendor-cb {
+  width: 1.15em;
+  height: 1.15em;
+  cursor: pointer;
+  background-color: #ffffff;
+  border: 2px solid #8c78a8;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 70% 70%;
+}
+
+/* Default / Tema Plum */
+body:not([data-nm-theme="rose"]):not([data-nm-theme="sage"]) #vendorCheckboxesContainer .form-check-input.client-vendor-cb:checked,
+body[data-nm-theme="plum"] #vendorCheckboxesContainer .form-check-input.client-vendor-cb:checked {
+  background-color: #6f42c1 !important;
+  border-color: #4b288c !important;
+  box-shadow: 0 0 0 2px rgba(111, 66, 193, .22) !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E") !important;
+}
+
+/* Tema Rose */
+body[data-nm-theme="rose"] #vendorCheckboxesContainer .form-check-input.client-vendor-cb:checked {
+  background-color: #a94f78 !important;
+  border-color: #71364f !important;
+  box-shadow: 0 0 0 2px rgba(169, 79, 120, .24) !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E") !important;
+}
+
+/* Tema Sage */
+body[data-nm-theme="sage"] #vendorCheckboxesContainer .form-check-input.client-vendor-cb:checked {
+  background-color: #45634d !important;
+  border-color: #263f32 !important;
+  box-shadow: 0 0 0 2px rgba(69, 99, 77, .24) !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E") !important;
+}
+</style>
 </body>
 </html>
