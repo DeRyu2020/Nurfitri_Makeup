@@ -1899,9 +1899,19 @@ body[data-nm-theme="sage"] #tim-pane #tugasKlienTableBody .nm-assignment-team * 
                 
                 
                 <div class="tab-pane fade show active" id="dashboard-pane" role="tabpanel">
-                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-                        <div><h4 class="mb-1">Dashboard</h4><div class="text-muted small">Ringkasan operasional dan keuangan Nurfitri Makeup</div></div>
-                        <div class="d-flex flex-wrap gap-2 align-items-center"><select id="dashFilterBulan" class="form-select form-select-sm" style="min-width:145px" onchange="renderDashboard()"><option value="">Semua Bulan</option></select><select id="dashFilterTahun" class="form-select form-select-sm" style="min-width:110px" onchange="renderDashboard()"></select><button class="btn btn-sm btn-outline-primary mt-2" onclick="fetchSemuaData()"><i class="fa-solid fa-rotate me-1"></i>Perbarui Data</button></div>
+                    <div class="dashboard-intro">
+                        <div class="dashboard-intro-copy">
+                            <div class="dashboard-intro-eyebrow"><i class="fa-solid fa-sparkles" aria-hidden="true"></i> RINGKASAN STUDIO</div>
+                            <h4 class="mb-1">Dashboard</h4>
+                            <div class="text-muted small">Ringkasan operasional dan keuangan Nurfitri Makeup</div>
+                        </div>
+                        <div class="dashboard-intro-controls" aria-label="Filter dashboard">
+                            <label class="visually-hidden" for="dashFilterBulan">Filter bulan</label>
+                            <select id="dashFilterBulan" class="form-select form-select-sm" aria-label="Filter bulan" onchange="renderDashboard()"><option value="">Semua Bulan</option></select>
+                            <label class="visually-hidden" for="dashFilterTahun">Filter tahun</label>
+                            <select id="dashFilterTahun" class="form-select form-select-sm" aria-label="Filter tahun" onchange="renderDashboard()"></select>
+                            <button class="btn btn-sm btn-outline-primary" onclick="fetchSemuaData()"><i class="fa-solid fa-rotate me-1" aria-hidden="true"></i>Perbarui Data</button>
+                        </div>
                     </div>
                     <div class="row g-3 mb-3">
                         <div class="col-6 col-xl-3"><div class="card dashboard-kpi p-3"><div class="kpi-label"><i class="fa-solid fa-users me-1"></i>Total Klien</div><div class="kpi-value" id="dashTotalKlien">0</div><div class="small text-muted">Seluruh data klien</div></div></div>
@@ -4974,6 +4984,100 @@ body[data-nm-theme="plum"] #detailKlienModal #modalDetailBody table tr:nth-child
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
   opacity: 1 !important;
+}
+</style>
+<style id="nurfitri-dashboard-studio-overview">
+#dashboard-pane .dashboard-intro {
+  --intro-accent: #ec7eae;
+  --intro-gold: #d9bd88;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  overflow: hidden;
+  margin-bottom: 20px !important;
+  padding: 22px 25px;
+  border: 1px solid rgba(239, 190, 211, .18);
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at 88% 50%, rgba(236, 126, 174, .15), transparent 36%),
+    linear-gradient(115deg, #25172f 0%, #1b1226 72%, #25152a 100%);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .2), inset 0 1px rgba(255, 255, 255, .045);
+}
+#dashboard-pane .dashboard-intro::after {
+  position: absolute;
+  z-index: -1;
+  top: -58px;
+  right: 23%;
+  width: 160px;
+  height: 160px;
+  border: 1px solid rgba(217, 189, 136, .15);
+  border-radius: 50%;
+  box-shadow: 0 0 0 18px rgba(217, 189, 136, .025), 0 0 0 38px rgba(236, 126, 174, .025);
+  content: "";
+  pointer-events: none;
+}
+#dashboard-pane .dashboard-intro-copy,
+#dashboard-pane .dashboard-intro-controls { position: relative; z-index: 1; }
+#dashboard-pane .dashboard-intro-eyebrow {
+  margin-bottom: 7px;
+  color: var(--intro-gold);
+  font-size: .68rem;
+  font-weight: 750;
+  letter-spacing: .17em;
+}
+#dashboard-pane .dashboard-intro-eyebrow i { margin-right: 5px; color: var(--intro-accent); }
+#dashboard-pane .dashboard-intro h4 {
+  margin: 0 0 4px !important;
+  color: #fff !important;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.55rem, 2.5vw, 2rem);
+  font-weight: 600 !important;
+  letter-spacing: -.035em !important;
+}
+#dashboard-pane .dashboard-intro-copy .text-muted { color: #c7b8c8 !important; }
+#dashboard-pane .dashboard-intro-controls {
+  display: flex;
+  flex: 0 1 440px;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+#dashboard-pane .dashboard-intro-controls .form-select { min-width: 0 !important; }
+#dashboard-pane .dashboard-intro-controls #dashFilterBulan { flex: 1 1 150px; }
+#dashboard-pane .dashboard-intro-controls #dashFilterTahun { flex: 0 1 110px; }
+#dashboard-pane .dashboard-intro-controls .btn { flex: 0 0 auto; white-space: nowrap; }
+body[data-nm-theme="rose"] #dashboard-pane .dashboard-intro {
+  --intro-accent: #f3b0ca;
+  --intro-gold: #f1d2a4;
+  border-color: rgba(255, 223, 233, .25);
+  background:
+    radial-gradient(ellipse at 88% 50%, rgba(255, 220, 234, .16), transparent 36%),
+    linear-gradient(115deg, #633149 0%, #49263b 72%, #633149 100%);
+}
+body[data-nm-theme="sage"] #dashboard-pane .dashboard-intro {
+  --intro-accent: #c7d9b5;
+  --intro-gold: #ecd7a7;
+  border-color: rgba(205, 221, 195, .24);
+  background:
+    radial-gradient(ellipse at 88% 50%, rgba(173, 200, 159, .17), transparent 36%),
+    linear-gradient(115deg, #293e32 0%, #1e3028 72%, #293e32 100%);
+}
+@media (max-width: 767.98px) {
+  #dashboard-pane .dashboard-intro { align-items: stretch; flex-direction: column; gap: 17px; padding: 19px; }
+  #dashboard-pane .dashboard-intro-controls { flex: 1 1 auto; justify-content: stretch; }
+  #dashboard-pane .dashboard-intro-controls #dashFilterBulan { flex-basis: 0; }
+  #dashboard-pane .dashboard-intro-controls #dashFilterTahun { flex-basis: 88px; }
+}
+@media (max-width: 480px) {
+  #dashboard-pane .dashboard-intro { padding: 17px; }
+  #dashboard-pane .dashboard-intro-controls { display: grid; grid-template-columns: minmax(0, 1fr) 88px; }
+  #dashboard-pane .dashboard-intro-controls .btn { grid-column: 1 / -1; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #dashboard-pane .dashboard-intro-controls .btn { transition: none !important; }
 }
 </style>
 </body>
