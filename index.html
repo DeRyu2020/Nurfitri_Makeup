@@ -4580,13 +4580,15 @@ function prosesBagikanWAKlien() {
                 }
 
                 const attire=(appState.attire||[]).find(a=>String(a.ID_Klien)===id)||{};
-                const attireMissing=[];
-                if(days!==null&&days>=0&&days<=14&&!notificationChecked(attire.Fitting))attireMissing.push('fitting');
-                if(days!==null&&days>=0&&days<=7&&!notificationChecked(attire.Packing))attireMissing.push('packing');
-                if(attireMissing.length)add(`attire-${id}`,'attire',days<=3?'high':'attention','Persiapan attire belum lengkap',`${name}: ${attireMissing.join(' dan ')} belum selesai untuk acara ${dateLabel}.`,k,'attire',days);
+                if(days!==null&&days>=0&&days<=60&&!notificationChecked(attire.Fitting)){
+                    add(`attire-fitting-${id}`,'attire',days<=7?'high':'attention','Fitting attire belum selesai · batas mulai H-60',`${name}: fitting busana belum ditandai selesai untuk acara ${dateLabel}.`,k,'attire',days);
+                }
+                if(days!==null&&days>=0&&days<=7&&!notificationChecked(attire.Packing)){
+                    add(`attire-packing-${id}`,'attire',days<=3?'high':'attention','Packing attire belum selesai',`${name}: checklist packing belum ditandai selesai untuk acara ${dateLabel}.`,k,'attire',days);
+                }
                 if(days!==null&&days<0&&days>=-14&&!notificationChecked(attire.Pasca_Acara))add(`attire-return-${id}`,'attire','attention','Checklist pasca-acara belum selesai',`Tandai pengembalian/penyelesaian attire untuk ${name}.`,k,'attire',days);
 
-                if(days!==null&&days>=0&&days<=7){
+                if(days!==null&&days>=0&&days<=30){
                     const coordination=[];
                     const vendorNames=String(k.Vendor||'').split(',').map(x=>x.trim()).filter(Boolean);
                     if(!vendorNames.length)coordination.push('vendor belum ditentukan');
@@ -4602,7 +4604,7 @@ function prosesBagikanWAKlien() {
                         if(!member)add(`team-record-${id}-${teamName}`,'coordination','attention','Data anggota tim belum tersedia',`${name}: anggota tim ${teamName} belum ada di daftar tim.`,k,'team-list',days);
                         else if(!String(member.No_Whatsapp||'').trim())add(`team-contact-${id}-${member.ID}`,'coordination','attention','Kontak tim belum tersedia',`${name}: nomor WhatsApp ${teamName} belum diisi.`,k,'team',days,member.ID);
                     });
-                    if(coordination.length)add(`coordination-${id}`,'coordination',days<=3?'high':'attention','Koordinasi acara perlu dilengkapi',`${name}: ${coordination.join('; ')}.`,k,'edit',days);
+                    if(coordination.length)add(`coordination-${id}`,'coordination',days<=3?'high':'attention',`Koordinasi acara perlu dilengkapi${days<=30?' · H-'+days:''}`,`${name}: ${coordination.join('; ')}.`,k,'edit',days);
                 }
 
                 const inDataWindow=days===null||(days>=0&&days<=30);
@@ -5528,6 +5530,38 @@ body[data-nm-theme="sage"] #dashboard-pane .notification-inbox { --notice-ink:#2
 body[data-nm-theme="sage"] #dashboard-pane .notification-inbox-header h5 i { color:#45634d; }
 body[data-nm-theme="sage"] #dashboard-pane .notification-total { background:#e7eddf; color:#314b39; }
 body[data-nm-theme="sage"] #dashboard-pane .notification-item { background:rgba(255,255,255,.72); }
+body[data-nm-theme="plum"] #dashboard-pane .notification-inbox {
+  --notice-ink:#fff8fc;
+  --notice-muted:#eadde8;
+  --notice-line:rgba(239,190,211,.28);
+}
+body[data-nm-theme="plum"] #dashboard-pane .notification-inbox-header h5,
+body[data-nm-theme="plum"] #dashboard-pane .notification-inbox-header .small,
+body[data-nm-theme="plum"] #dashboard-pane .notification-filter,
+body[data-nm-theme="plum"] #dashboard-pane .notification-filter span,
+body[data-nm-theme="plum"] #dashboard-pane .notification-item-heading strong,
+body[data-nm-theme="plum"] #dashboard-pane .notification-item-message,
+body[data-nm-theme="plum"] #dashboard-pane .notification-snooze,
+body[data-nm-theme="plum"] #dashboard-pane .notification-complete,
+body[data-nm-theme="plum"] #dashboard-pane .notification-more,
+body[data-nm-theme="plum"] #dashboard-pane .notification-empty,
+body[data-nm-theme="plum"] #dashboard-pane .notification-empty strong {
+  color:var(--notice-ink) !important;
+  -webkit-text-fill-color:var(--notice-ink) !important;
+  opacity:1 !important;
+}
+body[data-nm-theme="plum"] #dashboard-pane .notification-inbox-header h5 i { color:#ffacd0 !important; }
+body[data-nm-theme="plum"] #dashboard-pane .notification-filter { border-color:rgba(255,248,252,.32); }
+body[data-nm-theme="plum"] #dashboard-pane .notification-filter.active,
+body[data-nm-theme="plum"] #dashboard-pane .notification-filter:hover {
+  border-color:#ffacd0;
+  background:rgba(236,126,174,.24);
+}
+body[data-nm-theme="plum"] #dashboard-pane .notification-total { background:#5b3150; color:#fff !important; }
+body[data-nm-theme="plum"] #dashboard-pane .notification-priority { background:rgba(20,12,26,.6); }
+body[data-nm-theme="plum"] #dashboard-pane .notification-snooze:hover,
+body[data-nm-theme="plum"] #dashboard-pane .notification-complete:hover,
+body[data-nm-theme="plum"] #dashboard-pane .notification-more:hover { color:#fff !important; }
 @media (max-width:575.98px) {
   #dashboard-pane .notification-inbox-header { align-items:flex-start; }
   #dashboard-pane .notification-item { flex-wrap:wrap; gap:8px; }
