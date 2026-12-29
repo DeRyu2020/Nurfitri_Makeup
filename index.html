@@ -4586,6 +4586,7 @@ function prosesBagikanWAKlien() {
         }
         function resetPaymentForm(preserveClientId){
             document.getElementById('paymentForm').reset();document.getElementById('paymentId').value='';
+            document.getElementById('pembayaran-pane').classList.remove('payment-edit-mode');
             document.getElementById('paymentDate').value=isoLocalDate(new Date());
             document.getElementById('paymentFormHeader').textContent='Catat Pembayaran';
             document.getElementById('btnSavePayment').textContent='Simpan Pembayaran';
@@ -4597,6 +4598,7 @@ function prosesBagikanWAKlien() {
         }
         function editPayment(id){
             const p=(appState.pembayaran||[]).find(x=>String(x.ID_Pembayaran)===String(id));if(!p)return;
+            document.getElementById('pembayaran-pane').classList.add('payment-edit-mode');
             document.getElementById('paymentId').value=p.ID_Pembayaran;
             setPaymentClientPeriodFromClient(p.ID_Klien);
             document.getElementById('paymentClient').value=p.ID_Klien;document.getElementById('paymentDate').value=p.Tanggal_Bayar||'';
@@ -5080,5 +5082,197 @@ body[data-nm-theme="sage"] #dashboard-pane .dashboard-intro {
   #dashboard-pane .dashboard-intro-controls .btn { transition: none !important; }
 }
 </style>
+
+<style id="plum-payment-edit-white-font">
+/* Tema Plum: kontras putih khusus saat formulir Ubah Transaksi Pembayaran aktif. */
+body[data-nm-theme="plum"] #pembayaran-pane.payment-edit-mode .card:has(#paymentForm) {
+    background: linear-gradient(150deg, #2b1d3b 0%, #191024 100%) !important;
+    color: #fff !important;
+    border: 1px solid rgba(226,194,255,.28) !important;
+}
+body[data-nm-theme="plum"] #pembayaran-pane.payment-edit-mode #paymentFormHeader {
+    background: linear-gradient(110deg, #563b83, #7e57b5) !important;
+    color: #fff !important;
+}
+body[data-nm-theme="plum"] #pembayaran-pane.payment-edit-mode #paymentForm label,
+body[data-nm-theme="plum"] #pembayaran-pane.payment-edit-mode #paymentForm .form-label,
+body[data-nm-theme="plum"] #pembayaran-pane.payment-edit-mode #paymentClientPeriodFilters label,
+body[data-nm-theme="plum"] #pembayaran-pane.payment-edit-mode #paymentClientPeriodFilters .form-text {
+    color: #fff !important;
+    opacity: 1 !important;
+}
+body[data-nm-theme="plum"] #pembayaran-pane.payment-edit-mode #paymentForm .form-control,
+body[data-nm-theme="plum"] #pembayaran-pane.payment-edit-mode #paymentForm .form-select,
+body[data-nm-theme="plum"] #pembayaran-pane.payment-edit-mode #paymentClientPeriodFilters .form-select {
+    background: #191024 !important;
+    color: #fff !important;
+    border-color: rgba(226,194,255,.38) !important;
+    -webkit-text-fill-color: #fff !important;
+}
+body[data-nm-theme="plum"] #pembayaran-pane.payment-edit-mode #paymentForm .form-control:focus,
+body[data-nm-theme="plum"] #pembayaran-pane.payment-edit-mode #paymentForm .form-select:focus,
+body[data-nm-theme="plum"] #pembayaran-pane.payment-edit-mode #paymentClientPeriodFilters .form-select:focus {
+    border-color: #d7b8f5 !important;
+    box-shadow: 0 0 0 .2rem rgba(180,137,220,.2) !important;
+}
+body[data-nm-theme="plum"] #pembayaran-pane.payment-edit-mode #paymentForm select option,
+body[data-nm-theme="plum"] #pembayaran-pane.payment-edit-mode #paymentClientPeriodFilters select option {
+    background: #191024 !important;
+    color: #fff !important;
+}
+body[data-nm-theme="plum"] #pembayaran-pane.payment-edit-mode #paymentForm textarea::placeholder,
+body[data-nm-theme="plum"] #pembayaran-pane.payment-edit-mode #paymentForm input::placeholder {
+    color: rgba(255,255,255,.62) !important;
+    opacity: 1 !important;
+}
+body[data-nm-theme="plum"] #pembayaran-pane.payment-edit-mode #btnSavePayment {
+    background: linear-gradient(110deg,#8b5db8,#b36c9b) !important;
+    border-color: transparent !important;
+    color: #fff !important;
+}
+body[data-nm-theme="plum"] #pembayaran-pane.payment-edit-mode #paymentForm button[onclick*="resetPaymentForm"] {
+    color: #f8eefe !important;
+    border-color: rgba(226,194,255,.45) !important;
+}
+</style>
+
+
+<style id="nurfitri-invoice-theme-sync-and-plum-attire-checklist-fix">
+/* INVOICE: palette mengikuti tema aplikasi aktif, termasuk saat dicetak. */
+body[data-nm-theme="plum"] #invoicePrintView .invoice-sheet {
+  --ivory:#fbf8ff; --rose:#8060a0; --rose-dark:#39264f;
+  --gold:#b69acb; --ink:#30243b; --muted:#71657d; --line:#ded3e9;
+  background:linear-gradient(145deg,#fff 0%,#f8f3fc 100%) !important;
+  color:var(--ink) !important;
+}
+body[data-nm-theme="plum"] #invoicePrintView .invoice-gold-rule {
+  background:linear-gradient(90deg,#8060a0,#c8b3dc 60%,transparent) !important;
+}
+body[data-nm-theme="plum"] #invoicePrintView .invoice-table thead th,
+body[data-nm-theme="plum"] #invoicePrintView .invoice-history-table thead th,
+body[data-nm-theme="plum"] #invoicePrintView .invoice-total-line {
+  background:#eee7f5 !important;color:#39264f !important;border-color:#d8cbe6 !important;
+}
+body[data-nm-theme="plum"] #invoicePrintView .invoice-balance {
+  background:linear-gradient(145deg,#f2edf8,#e9e0f2) !important;border-color:#d8cbe6 !important;
+}
+body[data-nm-theme="plum"] #invoicePrintView .invoice-receipt {
+  background:#f7f2fb !important;border-color:#d8cbe6 !important;
+}
+body[data-nm-theme="plum"] #invoicePrintView .invoice-status:not(.paid) {
+  background:#eee7f5 !important;color:#39264f !important;border-color:#b69acb !important;
+}
+body[data-nm-theme="plum"] #invoicePrintView .invoice-brand-name,
+body[data-nm-theme="plum"] #invoicePrintView .invoice-heading h1,
+body[data-nm-theme="plum"] #invoicePrintView .invoice-parties h2,
+body[data-nm-theme="plum"] #invoicePrintView .invoice-section-title,
+body[data-nm-theme="plum"] #invoicePrintView .invoice-total-line strong,
+body[data-nm-theme="plum"] #invoicePrintView .invoice-balance-due,
+body[data-nm-theme="plum"] #invoicePrintView .invoice-receipt-copy strong,
+body[data-nm-theme="plum"] #invoicePrintView .invoice-receipt-amount strong,
+body[data-nm-theme="plum"] #invoicePrintView .invoice-signatures b { color:#39264f !important; }
+body[data-nm-theme="plum"] #invoicePrintView .invoice-kicker,
+body[data-nm-theme="plum"] #invoicePrintView .invoice-label,
+body[data-nm-theme="plum"] #invoicePrintView .invoice-section-title span,
+body[data-nm-theme="plum"] #invoicePrintView .invoice-bottom-line { color:#8060a0 !important; }
+
+body[data-nm-theme="rose"] #invoicePrintView .invoice-sheet {
+  --ivory:#fff8fb; --rose:#b45d83; --rose-dark:#71364f;
+  --gold:#c77c9d; --ink:#382631; --muted:#806b77; --line:#ecd5df;
+  background:linear-gradient(145deg,#fff 0%,#fff4f8 100%) !important;color:var(--ink) !important;
+}
+body[data-nm-theme="rose"] #invoicePrintView .invoice-gold-rule {
+  background:linear-gradient(90deg,#b45d83,#e6b5c8 60%,transparent) !important;
+}
+body[data-nm-theme="rose"] #invoicePrintView .invoice-table thead th,
+body[data-nm-theme="rose"] #invoicePrintView .invoice-history-table thead th,
+body[data-nm-theme="rose"] #invoicePrintView .invoice-total-line {
+  background:#f8e6ee !important;color:#71364f !important;border-color:#e8cbd6 !important;
+}
+body[data-nm-theme="rose"] #invoicePrintView .invoice-balance {background:#fbecf2 !important;border-color:#e8cbd6 !important}
+body[data-nm-theme="rose"] #invoicePrintView .invoice-receipt {background:#fff6f9 !important;border-color:#e8cbd6 !important}
+body[data-nm-theme="rose"] #invoicePrintView .invoice-status:not(.paid) {background:#f8e6ee !important;color:#71364f !important;border-color:#c77c9d !important}
+body[data-nm-theme="rose"] #invoicePrintView .invoice-brand-name,
+body[data-nm-theme="rose"] #invoicePrintView .invoice-heading h1,
+body[data-nm-theme="rose"] #invoicePrintView .invoice-parties h2,
+body[data-nm-theme="rose"] #invoicePrintView .invoice-section-title,
+body[data-nm-theme="rose"] #invoicePrintView .invoice-total-line strong,
+body[data-nm-theme="rose"] #invoicePrintView .invoice-balance-due,
+body[data-nm-theme="rose"] #invoicePrintView .invoice-receipt-copy strong,
+body[data-nm-theme="rose"] #invoicePrintView .invoice-receipt-amount strong,
+body[data-nm-theme="rose"] #invoicePrintView .invoice-signatures b {color:#71364f !important}
+body[data-nm-theme="rose"] #invoicePrintView .invoice-kicker,
+body[data-nm-theme="rose"] #invoicePrintView .invoice-label,
+body[data-nm-theme="rose"] #invoicePrintView .invoice-section-title span,
+body[data-nm-theme="rose"] #invoicePrintView .invoice-bottom-line {color:#b45d83 !important}
+
+body[data-nm-theme="sage"] #invoicePrintView .invoice-sheet {
+  --ivory:#f9fcf7; --rose:#58745e; --rose-dark:#314b39;
+  --gold:#91a77f; --ink:#28372d; --muted:#68786a; --line:#d9e3d5;
+  background:linear-gradient(145deg,#fff 0%,#f2f7ef 100%) !important;color:var(--ink) !important;
+}
+body[data-nm-theme="sage"] #invoicePrintView .invoice-gold-rule {
+  background:linear-gradient(90deg,#58745e,#b9c9ad 60%,transparent) !important;
+}
+body[data-nm-theme="sage"] #invoicePrintView .invoice-table thead th,
+body[data-nm-theme="sage"] #invoicePrintView .invoice-history-table thead th,
+body[data-nm-theme="sage"] #invoicePrintView .invoice-total-line {
+  background:#e8efe4 !important;color:#314b39 !important;border-color:#cbd7c4 !important;
+}
+body[data-nm-theme="sage"] #invoicePrintView .invoice-balance {background:#edf3e9 !important;border-color:#cbd7c4 !important}
+body[data-nm-theme="sage"] #invoicePrintView .invoice-receipt {background:#f7faf4 !important;border-color:#cbd7c4 !important}
+body[data-nm-theme="sage"] #invoicePrintView .invoice-status:not(.paid) {background:#e8efe4 !important;color:#314b39 !important;border-color:#91a77f !important}
+body[data-nm-theme="sage"] #invoicePrintView .invoice-brand-name,
+body[data-nm-theme="sage"] #invoicePrintView .invoice-heading h1,
+body[data-nm-theme="sage"] #invoicePrintView .invoice-parties h2,
+body[data-nm-theme="sage"] #invoicePrintView .invoice-section-title,
+body[data-nm-theme="sage"] #invoicePrintView .invoice-total-line strong,
+body[data-nm-theme="sage"] #invoicePrintView .invoice-balance-due,
+body[data-nm-theme="sage"] #invoicePrintView .invoice-receipt-copy strong,
+body[data-nm-theme="sage"] #invoicePrintView .invoice-receipt-amount strong,
+body[data-nm-theme="sage"] #invoicePrintView .invoice-signatures b {color:#314b39 !important}
+body[data-nm-theme="sage"] #invoicePrintView .invoice-kicker,
+body[data-nm-theme="sage"] #invoicePrintView .invoice-label,
+body[data-nm-theme="sage"] #invoicePrintView .invoice-section-title span,
+body[data-nm-theme="sage"] #invoicePrintView .invoice-bottom-line {color:#58745e !important}
+
+/* Plum: perbaiki tiga checklist attire yang sebelumnya tenggelam/tidak terbaca. */
+body[data-nm-theme="plum"] #attireFormModal .modal-content {
+  background:#fbf8ff !important;color:#30243b !important;border:1px solid #d8cbe6 !important;
+}
+body[data-nm-theme="plum"] #attireFormModal .modal-body {
+  background:linear-gradient(155deg,#fff 0%,#f2edf8 100%) !important;color:#30243b !important;
+}
+body[data-nm-theme="plum"] #attireFormModal .modal-body .form-check {
+  display:flex !important;align-items:center !important;min-height:54px !important;
+  margin:0 !important;padding:12px 14px 12px 3.1em !important;
+  border:1px solid #d8cbe6 !important;border-radius:12px !important;
+  background:linear-gradient(135deg,#fff,#eee7f5) !important;
+  box-shadow:0 4px 12px rgba(68,52,95,.08) !important;
+}
+body[data-nm-theme="plum"] #attireFormModal .modal-body .form-check-input {
+  display:block !important;visibility:visible !important;opacity:1 !important;
+  width:1.35em !important;height:1.35em !important;min-width:1.35em !important;
+  margin-left:-2.05em !important;margin-top:0 !important;flex:0 0 auto !important;
+  border:2px solid #8060a0 !important;background-color:#fff !important;
+  box-shadow:none !important;cursor:pointer !important;
+}
+body[data-nm-theme="plum"] #attireFormModal .modal-body .form-check-input:checked {
+  background-color:#594174 !important;border-color:#594174 !important;
+}
+body[data-nm-theme="plum"] #attireFormModal .modal-body .form-check-label {
+  display:inline-block !important;visibility:visible !important;opacity:1 !important;
+  color:#39264f !important;font-size:1rem !important;font-weight:800 !important;
+  line-height:1.35 !important;cursor:pointer !important;
+}
+body[data-nm-theme="plum"] #attireFormModal .modal-body .row.g-3.mb-4 > .col-md-4 {
+  display:block !important;visibility:visible !important;opacity:1 !important;
+}
+body[data-nm-theme="plum"] #attireFormModal .modal-body h5 {
+  color:#39264f !important;background:linear-gradient(100deg,#e8def2,#f5effa) !important;
+  border-color:#d8cbe6 !important;
+}
+</style>
+
 </body>
 </html>
