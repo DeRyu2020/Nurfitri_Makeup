@@ -1919,6 +1919,19 @@ body[data-nm-theme="sage"] #tim-pane #tugasKlienTableBody .nm-assignment-team * 
                         <div class="col-6 col-xl-3"><div class="card dashboard-kpi p-3"><div class="kpi-label"><i class="fa-solid fa-money-bill-wave me-1"></i>Total Uang Masuk</div><div class="kpi-value" id="dashMasuk">Rp 0</div><div class="small text-muted">Berdasarkan transaksi</div></div></div>
                         <div class="col-6 col-xl-3"><div class="card dashboard-kpi p-3"><div class="kpi-label"><i class="fa-solid fa-file-invoice-dollar me-1"></i>Sisa Tagihan</div><div class="kpi-value" id="dashPiutang">Rp 0</div><div class="small text-muted">Nilai pekerjaan belum dibayar</div></div></div>
                     </div>
+                    <section class="card notification-inbox mb-3" aria-labelledby="notificationInboxTitle">
+                        <div class="card-header notification-inbox-header">
+                            <div>
+                                <h5 id="notificationInboxTitle"><i class="fa-solid fa-bell me-2" aria-hidden="true"></i>Perlu Perhatian <span id="notificationCount" class="notification-total">0</span></h5>
+                                <div class="small" id="notificationStatusHint">Pengingat yang perlu ditindaklanjuti dari data aplikasi</div>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="fetchSemuaData()"><i class="fa-solid fa-rotate me-1" aria-hidden="true"></i>Perbarui</button>
+                        </div>
+                        <div class="card-body">
+                            <div id="notificationFilters" class="notification-filters" role="group" aria-label="Filter notifikasi"></div>
+                            <div id="notificationList" class="notification-list" aria-live="polite"></div>
+                        </div>
+                    </section>
                     <div class="row g-3">
                         <div class="col-lg-7"><div class="card"><div class="card-header bg-white">Agenda Terdekat</div><div class="card-body" id="dashAgendaList"><div class="text-muted small">Memuat agenda...</div></div></div></div>
                         <div class="col-lg-5"><div class="card"><div class="card-header bg-white">Ringkasan Nilai Pekerjaan</div><div class="card-body">
@@ -4494,6 +4507,209 @@ function prosesBagikanWAKlien() {
             document.getElementById('dashSudahDibayar').textContent=rupiah(paidForClients);
             document.getElementById('dashBelumDibayar').textContent=rupiah(Math.max(0,remain));
             document.getElementById('dashAgendaList').innerHTML=upcoming.length?upcoming.slice(0,7).map(k=>{const d=parseLocalDate(k.Tanggal_Acara),ds=d?d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}):'-';return `<div class="d-flex justify-content-between gap-2 border-bottom py-2"><div><strong>${htmlEscape(k.Nama)}</strong><div class="small text-muted">${ds}${k.Jam_Mulai?' • '+htmlEscape(k.Jam_Mulai):''} · ${htmlEscape(k.Alamat||'-')}</div></div><span class="badge nm-package-badge align-self-center">${htmlEscape(k.Paket||'Acara')}</span></div>`;}).join(''):'<div class="text-muted small">Tidak ada agenda mendatang pada periode ini.</div>';
+            renderNotificationInbox();
+        }
+        const notificationCategories=[
+            {id:'all',label:'Semua',icon:'fa-layer-group'},
+            {id:'schedule',label:'Jadwal',icon:'fa-calendar-days'},
+            {id:'payment',label:'Pembayaran',icon:'fa-wallet'},
+            {id:'attire',label:'Attire',icon:'fa-shirt'},
+            {id:'coordination',label:'Vendor & tim',icon:'fa-people-group'},
+            {id:'data',label:'Data klien',icon:'fa-clipboard-check'}
+        ];
+        let notificationCategoryFilter='all';
+        let notificationExpanded=false;
+        let notificationStateFallback={};
+        let notificationStorageAvailable=true;
+        let notificationSnoozeTimer=null;
+        const notificationStateStorageKey='nurfitriMakeupNotificationState:v1';
+        function loadNotificationStates(){
+            try{
+                const saved=JSON.parse(localStorage.getItem(notificationStateStorageKey)||'{}');
+                notificationStateFallback=saved&&typeof saved==='object'&&!Array.isArray(saved)?saved:{};
+                notificationStorageAvailable=true;
+            }catch(error){notificationStorageAvailable=false;}
+            return notificationStateFallback;
+        }
+        function saveNotificationStates(states){
+            notificationStateFallback=states;
+            try{localStorage.setItem(notificationStateStorageKey,JSON.stringify(states));notificationStorageAvailable=true;}
+            catch(error){notificationStorageAvailable=false;}
+        }
+        function updateNotificationState(id,state){
+            const states=loadNotificationStates();
+            if(state)states[id]=state;else delete states[id];
+            saveNotificationStates(states);
+            renderNotificationInbox();
+        }
+        function completeDashboardNotification(id){updateNotificationState(id,{completedAt:Date.now()});}
+        function snoozeDashboardNotification(id){
+            updateNotificationState(id,{snoozedUntil:Date.now()+86400000});
+        }
+        function notificationDaysUntil(value){
+            const date=parseLocalDate(value);
+            if(!date)return null;
+            const todayParts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+            const todayValues={};todayParts.forEach(part=>todayValues[part.type]=part.value);
+            const today=new Date(Number(todayValues.year),Number(todayValues.month)-1,Number(todayValues.day));
+            return Math.round((Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())-Date.UTC(today.getFullYear(),today.getMonth(),today.getDate()))/86400000);
+        }
+        function notificationChecked(value){return value===true||String(value).toUpperCase()==='TRUE';}
+        function buildDashboardNotifications(){
+            const items=[],clients=appState.klien||[],conflicts=getCalendarConflicts();
+            function add(id,category,severity,title,message,client,action,days,targetId){
+                items.push({id,category,severity,title,message,clientId:String(client.ID),clientName:String(client.Nama||'Klien'),action,targetId:targetId?String(targetId):'',days:days===null?999:days});
+            }
+            clients.forEach(k=>{
+                const id=String(k.ID||''),name=String(k.Nama||'Klien'),days=notificationDaysUntil(k.Tanggal_Acara);
+                if(!id)return;
+                const date=parseLocalDate(k.Tanggal_Acara);
+                const dateLabel=date?date.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'tanggal belum diisi';
+                if(days!==null&&days>=0){
+                    const reminders={7:'Acara klien dalam 7 hari',3:'Persiapan acara perlu diperiksa',1:'Acara klien berlangsung besok',0:'Acara klien berlangsung hari ini'};
+                    if(reminders[days])add(`schedule-${id}-${days}`,'schedule',days<=1?'high':'attention',reminders[days],`${name} · ${dateLabel}${k.Jam_Mulai?' pukul '+k.Jam_Mulai:''}.`,k,'schedule',days);
+                    if(days<=30&&conflicts.has(id))add(`conflict-${id}`,'schedule','high','Jadwal bertabrakan',`${name} berbagi waktu dan anggota tim dengan jadwal klien lain pada ${dateLabel}.`,k,'schedule',days);
+                }
+
+                const total=totalTagihanKlien(k),paid=totalDibayarKlien(id),remaining=Math.max(0,total-paid);
+                if(days!==null&&days>=0&&days<=7&&total>0&&remaining>0){
+                    const isUrgent=days<=3;
+                    const title=paid<=0?'Belum ada pembayaran tercatat':isUrgent?'Belum lunas menjelang hari acara':'Sisa tagihan belum lunas';
+                    const detail=paid<=0?'DP belum tampak di riwayat pembayaran. ':'';
+                    add(`payment-${id}`,'payment',isUrgent?'high':'attention',title,`${detail}Sisa ${rupiah(remaining)} · acara ${dateLabel}.`,k,'payment',days);
+                }
+
+                const attire=(appState.attire||[]).find(a=>String(a.ID_Klien)===id)||{};
+                const attireMissing=[];
+                if(days!==null&&days>=0&&days<=14&&!notificationChecked(attire.Fitting))attireMissing.push('fitting');
+                if(days!==null&&days>=0&&days<=7&&!notificationChecked(attire.Packing))attireMissing.push('packing');
+                if(attireMissing.length)add(`attire-${id}`,'attire',days<=3?'high':'attention','Persiapan attire belum lengkap',`${name}: ${attireMissing.join(' dan ')} belum selesai untuk acara ${dateLabel}.`,k,'attire',days);
+                if(days!==null&&days<0&&days>=-14&&!notificationChecked(attire.Pasca_Acara))add(`attire-return-${id}`,'attire','attention','Checklist pasca-acara belum selesai',`Tandai pengembalian/penyelesaian attire untuk ${name}.`,k,'attire',days);
+
+                if(days!==null&&days>=0&&days<=7){
+                    const coordination=[];
+                    const vendorNames=String(k.Vendor||'').split(',').map(x=>x.trim()).filter(Boolean);
+                    if(!vendorNames.length)coordination.push('vendor belum ditentukan');
+                    else vendorNames.forEach(vendorName=>{
+                        const vendor=(appState.vendor||[]).find(v=>String(v.Nama_Vendor||'').trim()===vendorName);
+                        if(!vendor)coordination.push(`data vendor ${vendorName} belum tersedia`);
+                        else if(!String(vendor.WhatsApp||'').trim())add(`vendor-contact-${id}-${vendor.ID}`,'coordination','attention','Kontak vendor belum tersedia',`${name}: nomor WhatsApp ${vendorName} belum diisi.`,k,'vendor',days,vendor.ID);
+                    });
+                    const teamNames=String(k.Tim_Ditugaskan||'').split(',').map(x=>x.trim()).filter(Boolean);
+                    if(!teamNames.length)coordination.push('tim makeup belum ditentukan');
+                    else teamNames.forEach(teamName=>{
+                        const member=(appState.tim||[]).find(t=>String(t.Nama||'').trim()===teamName);
+                        if(!member)add(`team-record-${id}-${teamName}`,'coordination','attention','Data anggota tim belum tersedia',`${name}: anggota tim ${teamName} belum ada di daftar tim.`,k,'team-list',days);
+                        else if(!String(member.No_Whatsapp||'').trim())add(`team-contact-${id}-${member.ID}`,'coordination','attention','Kontak tim belum tersedia',`${name}: nomor WhatsApp ${teamName} belum diisi.`,k,'team',days,member.ID);
+                    });
+                    if(coordination.length)add(`coordination-${id}`,'coordination',days<=3?'high':'attention','Koordinasi acara perlu dilengkapi',`${name}: ${coordination.join('; ')}.`,k,'edit',days);
+                }
+
+                const inDataWindow=days===null||(days>=0&&days<=30);
+                if(inDataWindow){
+                    const missing=[];
+                    if(!date)missing.push('tanggal acara');
+                    if(!String(k.No_Whatsapp||'').trim())missing.push('nomor WhatsApp klien');
+                    if(!String(k.Paket||'').trim())missing.push('paket layanan');
+                    if(!String(k.Alamat||'').trim())missing.push('alamat acara');
+                    if(days!==null&&days>=0&&days<=7&&(!String(k.Jam_Mulai||'').trim()||!String(k.Jam_Selesai||'').trim()))missing.push('jam mulai/selesai');
+                    if(missing.length)add(`data-${id}`,'data','attention','Data acara belum lengkap',`${name}: lengkapi ${missing.join(', ')}.`,k,'edit',days);
+                }
+            });
+            const priority={high:0,attention:1,info:2};
+            return items.sort((a,b)=>priority[a.severity]-priority[b.severity]||a.days-b.days||a.clientName.localeCompare(b.clientName,'id'));
+        }
+        function setNotificationCategoryFilter(category){
+            notificationCategoryFilter=notificationCategories.some(item=>item.id===category)?category:'all';
+            notificationExpanded=false;
+            renderNotificationInbox();
+        }
+        function openDashboardNotification(clientId,action,targetId){
+            if(action==='payment'){bukaPembayaranKlien(clientId);return;}
+            if(action==='attire'){selectClientForAttire(clientId);return;}
+            if(action==='schedule'){
+                document.getElementById('kalender-tab').click();
+                showKlienDetail(clientId);
+                return;
+            }
+            if(action==='vendor'){
+                document.getElementById('vendor-tab').click();
+                if(targetId)editVendor(targetId);
+                return;
+            }
+            if(action==='team'){
+                document.getElementById('tim-tab').click();
+                if(targetId)editTim(targetId);
+                return;
+            }
+            if(action==='team-list'){document.getElementById('tim-tab').click();return;}
+            const clientTab=document.getElementById('klien-tab');
+            if(!clientTab.classList.contains('active'))clientTab.click();
+            if(clientTab.classList.contains('active'))editKlien(clientId);
+        }
+        function toggleNotificationList(){
+            notificationExpanded=!notificationExpanded;
+            renderNotificationInbox();
+        }
+        function renderNotificationInbox(){
+            const filterEl=document.getElementById('notificationFilters'),listEl=document.getElementById('notificationList'),countEl=document.getElementById('notificationCount');
+            if(!filterEl||!listEl||!countEl)return;
+            const all=buildDashboardNotifications();
+            const states=loadNotificationStates(),now=Date.now(),activeIds=new Set(all.map(item=>item.id));
+            let changed=false,snoozedCount=0,nextSnooze=Infinity;
+            Object.keys(states).forEach(id=>{if(!activeIds.has(id)){delete states[id];changed=true;}});
+            const active=all.filter(item=>{
+                const state=states[item.id];
+                if(state&&state.completedAt)return false;
+                const until=state?Number(state.snoozedUntil)||0:0;
+                if(until>now){snoozedCount++;nextSnooze=Math.min(nextSnooze,until);return false;}
+                if(until){delete states[item.id];changed=true;}
+                return true;
+            });
+            if(changed)saveNotificationStates(states);
+            if(notificationSnoozeTimer)clearTimeout(notificationSnoozeTimer);
+            if(nextSnooze<Infinity)notificationSnoozeTimer=setTimeout(renderNotificationInbox,Math.min(nextSnooze-now+50,2147483647));
+            const hintEl=document.getElementById('notificationStatusHint');
+            if(hintEl)hintEl.textContent=!notificationStorageAvailable
+                ?'Status selesai/tunda hanya tersimpan selama halaman ini terbuka.'
+                :snoozedCount?`${snoozedCount} pengingat sedang ditunda · status tindakan disimpan di browser ini.`
+                :'Pengingat dari data aplikasi · status selesai/tunda disimpan di browser ini.';
+            if(!filterEl.dataset.notificationBound){
+                filterEl.dataset.notificationBound='1';
+                filterEl.addEventListener('click',event=>{
+                    const button=event.target.closest('[data-notification-filter]');
+                    if(button)setNotificationCategoryFilter(button.dataset.notificationFilter);
+                });
+            }
+            if(!listEl.dataset.notificationBound){
+                listEl.dataset.notificationBound='1';
+                listEl.addEventListener('click',event=>{
+                    const button=event.target.closest('[data-notification-action]');
+                    if(!button)return;
+                    const action=button.dataset.notificationAction,id=button.dataset.notificationId;
+                    if(action==='open')openDashboardNotification(button.dataset.clientId,button.dataset.targetAction,button.dataset.targetId);
+                    else if(action==='complete')completeDashboardNotification(id);
+                    else if(action==='snooze')snoozeDashboardNotification(id);
+                    else if(action==='toggle')toggleNotificationList();
+                });
+            }
+            const filtered=notificationCategoryFilter==='all'?active:active.filter(item=>item.category===notificationCategoryFilter);
+            countEl.textContent=String(active.length);
+            filterEl.innerHTML=notificationCategories.map(category=>{
+                const categoryItems=category.id==='all'?active:active.filter(item=>item.category===category.id);
+                const count=categoryItems.length;
+                return `<button type="button" class="notification-filter ${notificationCategoryFilter===category.id?'active':''}" aria-pressed="${notificationCategoryFilter===category.id}" data-notification-filter="${category.id}"><i class="fa-solid ${category.icon} me-1" aria-hidden="true"></i>${category.label}<span>${count}</span></button>`;
+            }).join('');
+            if(!filtered.length){
+                listEl.innerHTML=notificationCategoryFilter==='all'
+                    ?snoozedCount?'<div class="notification-empty"><i class="fa-solid fa-moon" aria-hidden="true"></i><strong>Pengingat sedang ditunda</strong><span>Pengingat akan muncul kembali setelah masa tunda.</span></div>':'<div class="notification-empty"><i class="fa-solid fa-circle-check" aria-hidden="true"></i><strong>Semua terlihat terkendali</strong><span>Belum ada pengingat yang perlu ditindaklanjuti.</span></div>'
+                    :'<div class="notification-empty"><span>Tidak ada pengingat pada kategori ini.</span></div>';
+                return;
+            }
+            const limit=8,shown=notificationExpanded?filtered:filtered.slice(0,limit);
+            const severityLabels={high:'Prioritas tinggi',attention:'Perlu perhatian',info:'Informasi'};
+            listEl.innerHTML='<div class="notification-items">'+shown.map(item=>`<article class="notification-item ${item.severity}" data-category="${item.category}"><div class="notification-item-icon" aria-hidden="true"><i class="fa-solid ${notificationCategories.find(c=>c.id===item.category).icon}"></i></div><div class="notification-item-copy"><div class="notification-item-heading"><strong>${htmlEscape(item.title)}</strong><span class="notification-priority">${severityLabels[item.severity]}</span></div><div class="notification-item-message">${htmlEscape(item.message)}</div></div><div class="notification-item-actions"><button type="button" class="btn btn-sm btn-outline-primary notification-action" data-notification-action="open" data-client-id="${htmlEscape(item.clientId)}" data-target-action="${item.action}" data-target-id="${htmlEscape(item.targetId)}" aria-label="Kelola ${htmlEscape(item.title)} untuk ${htmlEscape(item.clientName)}">Kelola</button><button type="button" class="btn btn-sm btn-link notification-snooze" data-notification-action="snooze" data-notification-id="${htmlEscape(item.id)}" aria-label="Tunda pengingat: ${htmlEscape(item.title)}">Tunda 1 hari</button><button type="button" class="btn btn-sm btn-link notification-complete" data-notification-action="complete" data-notification-id="${htmlEscape(item.id)}" aria-label="Tandai selesai: ${htmlEscape(item.title)}">Selesai</button></div></article>`).join('')+'</div>'
+                +(filtered.length>limit?`<button type="button" class="btn btn-sm btn-link notification-more" data-notification-action="toggle">${notificationExpanded?'Tampilkan lebih sedikit':`Lihat ${filtered.length-limit} pengingat lainnya`}</button>`:'');
         }
         function renderPayments(){
             const tbody=document.getElementById('paymentTableBody');if(!tbody)return;
@@ -5271,6 +5487,56 @@ body[data-nm-theme="plum"] #attireFormModal .modal-body .row.g-3.mb-4 > .col-md-
 body[data-nm-theme="plum"] #attireFormModal .modal-body h5 {
   color:#39264f !important;background:linear-gradient(100deg,#e8def2,#f5effa) !important;
   border-color:#d8cbe6 !important;
+}
+</style>
+<style id="nurfitri-actionable-notification-inbox">
+#dashboard-pane .notification-inbox { --notice-ink:#f7edf4; --notice-muted:#b9aaba; --notice-line:rgba(239,190,211,.15); }
+#dashboard-pane .notification-inbox-header { display:flex; align-items:center; justify-content:space-between; gap:14px; }
+#dashboard-pane .notification-inbox-header:before { flex:0 0 auto; }
+#dashboard-pane .notification-inbox-header h5 { display:inline-flex; align-items:center; margin:0 0 4px; color:var(--notice-ink); font-size:1rem; font-weight:750; }
+#dashboard-pane .notification-inbox-header h5 i { color:#ec7eae; }
+#dashboard-pane .notification-inbox-header .small { color:var(--notice-muted); }
+#dashboard-pane .notification-total { display:inline-grid; min-width:24px; height:24px; margin-left:5px; padding:0 6px; place-items:center; border-radius:999px; background:rgba(236,126,174,.17); color:#f5b3ce; font:700 .75rem/1 system-ui,sans-serif; }
+#dashboard-pane .notification-filters { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:13px; }
+#dashboard-pane .notification-filter { display:inline-flex; align-items:center; gap:2px; min-height:35px; padding:6px 10px; border:1px solid var(--notice-line); border-radius:999px; background:transparent; color:var(--notice-muted); font-size:.78rem; font-weight:650; }
+#dashboard-pane .notification-filter span { margin-left:4px; opacity:.8; }
+#dashboard-pane .notification-filter:hover,#dashboard-pane .notification-filter.active { border-color:rgba(236,126,174,.45); background:rgba(236,126,174,.11); color:var(--notice-ink); }
+#dashboard-pane .notification-items { display:grid; gap:8px; }
+#dashboard-pane .notification-item { --notice-accent:#d9bd88; display:flex; align-items:center; gap:12px; min-width:0; padding:11px 12px; border:1px solid var(--notice-line); border-left:3px solid var(--notice-accent); border-radius:12px; background:rgba(255,255,255,.035); }
+#dashboard-pane .notification-item.high { --notice-accent:#f08b98; }
+#dashboard-pane .notification-item.attention { --notice-accent:#e5c17e; }
+#dashboard-pane .notification-item-icon { display:grid; flex:0 0 36px; width:36px; height:36px; place-items:center; border-radius:11px; background:rgba(255,255,255,.08); background:color-mix(in srgb,var(--notice-accent) 15%,transparent); color:var(--notice-accent); }
+#dashboard-pane .notification-item-copy { flex:1 1 auto; min-width:0; }
+#dashboard-pane .notification-item-heading { display:flex; flex-wrap:wrap; align-items:center; gap:6px 9px; }
+#dashboard-pane .notification-item-heading strong { color:var(--notice-ink); font-size:.87rem; }
+#dashboard-pane .notification-priority { padding:3px 7px; border-radius:999px; background:rgba(255,255,255,.08); background:color-mix(in srgb,var(--notice-accent) 13%,transparent); color:var(--notice-accent); font-size:.65rem; font-weight:700; }
+#dashboard-pane .notification-item-message { margin-top:3px; color:var(--notice-muted); font-size:.78rem; line-height:1.45; overflow-wrap:anywhere; }
+#dashboard-pane .notification-item-actions { display:flex; flex:0 0 auto; align-items:center; justify-content:flex-end; gap:2px; }
+#dashboard-pane .notification-action { flex:0 0 auto; min-height:36px; padding:6px 11px; }
+#dashboard-pane .notification-snooze,#dashboard-pane .notification-complete { min-height:36px; padding:5px 7px; color:var(--notice-muted); font-size:.72rem; text-decoration:none; white-space:nowrap; }
+#dashboard-pane .notification-snooze:hover,#dashboard-pane .notification-complete:hover { color:var(--notice-ink); text-decoration:underline; }
+#dashboard-pane .notification-more { display:block; margin:10px auto -5px; color:var(--notice-ink); text-decoration:none; }
+#dashboard-pane .notification-empty { display:flex; align-items:center; justify-content:center; flex-direction:column; gap:5px; min-height:108px; color:var(--notice-muted); text-align:center; }
+#dashboard-pane .notification-empty i { margin-bottom:4px; color:#82c7a2; font-size:1.5rem; }
+#dashboard-pane .notification-empty strong { color:var(--notice-ink); }
+body[data-nm-theme="rose"] #dashboard-pane .notification-inbox { --notice-ink:#30202a; --notice-muted:#806b77; --notice-line:#ecd5de; }
+body[data-nm-theme="rose"] #dashboard-pane .notification-inbox-header h5 i { color:#a94f78; }
+body[data-nm-theme="rose"] #dashboard-pane .notification-total { background:#f8e6ee; color:#71364f; }
+body[data-nm-theme="rose"] #dashboard-pane .notification-item { background:rgba(255,255,255,.68); }
+body[data-nm-theme="rose"] #dashboard-pane .notification-total { color:#71364f; }
+body[data-nm-theme="sage"] #dashboard-pane .notification-inbox { --notice-ink:#243328; --notice-muted:#68786a; --notice-line:#dce2d4; }
+body[data-nm-theme="sage"] #dashboard-pane .notification-inbox-header h5 i { color:#45634d; }
+body[data-nm-theme="sage"] #dashboard-pane .notification-total { background:#e7eddf; color:#314b39; }
+body[data-nm-theme="sage"] #dashboard-pane .notification-item { background:rgba(255,255,255,.72); }
+@media (max-width:575.98px) {
+  #dashboard-pane .notification-inbox-header { align-items:flex-start; }
+  #dashboard-pane .notification-item { flex-wrap:wrap; gap:8px; }
+  #dashboard-pane .notification-item-icon { flex-basis:32px; width:32px; height:32px; }
+  #dashboard-pane .notification-item-copy { flex-basis:calc(100% - 48px); }
+  #dashboard-pane .notification-item-actions { flex-basis:100%; justify-content:flex-start; margin-left:40px; }
+  #dashboard-pane .notification-action { margin-left:0; }
+  #dashboard-pane .notification-filters { gap:5px; }
+  #dashboard-pane .notification-filter { min-height:34px; padding:5px 8px; font-size:.74rem; }
 }
 </style>
 
