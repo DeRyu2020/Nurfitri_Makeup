@@ -5619,6 +5619,61 @@ body[data-nm-theme="plum"] #dashboard-pane .notification-more:hover {
   #dashboard-pane .notification-filter { min-height:34px; padding:5px 8px; font-size:.74rem; }
 }
 </style>
+<!-- ===== ANIMASI KHAS TIAP MENU ===== -->
+<style id="nm-animasi-menu">
+@media (prefers-reduced-motion:no-preference){
+.tab-content>.tab-pane.nm-enter-next,.tab-content>.tab-pane.nm-enter-prev{animation:none!important}
+@keyframes nmNaik{from{opacity:0;transform:translateY(26px)}}
+@keyframes nmKiri{from{opacity:0;transform:translateX(-36px)}}
+@keyframes nmKanan{from{opacity:0;transform:translateX(36px)}}
+@keyframes nmPop{0%{opacity:0;transform:scale(.6)}70%{transform:scale(1.05)}}
+@keyframes nmBalik{from{opacity:0;transform:perspective(700px) rotateX(-70deg)}}
+@keyframes nmAyun{0%{opacity:0;transform:rotate(-5deg)}55%{opacity:1;transform:rotate(2deg)}80%{transform:rotate(-1deg)}}
+/* Dashboard: kartu muncul memantul */
+#dashboard-pane.nm-play .dashboard-kpi,#dashboard-pane.nm-play .notification-item{animation:nmPop .55s ease backwards!important}
+/* Kalender: tanggal membalik seperti lembar kalender */
+#kalender-pane.nm-play .calendar-day{animation:nmBalik .45s ease backwards}
+/* Data Klien: baris meluncur bergantian */
+#klien-pane.nm-play .card{animation:nmNaik .45s ease backwards}
+#klien-pane.nm-play tbody tr{animation:nmKanan .45s ease backwards}
+/* Vendor: form dan daftar saling mendekat */
+#vendor-pane.nm-play>.row>div:first-child{animation:nmKiri .5s ease backwards}
+#vendor-pane.nm-play tbody tr{animation:nmNaik .4s ease backwards}
+/* Attire: berayun seperti baju di gantungan */
+#attire-pane.nm-play .client-attire-row{transform-origin:top center;animation:nmAyun .7s ease backwards}
+/* Tim: anggota muncul satu per satu */
+#tim-pane.nm-play tbody tr{animation:nmPop .45s ease backwards}
+/* Jeda berurutan */
+.nm-play .dashboard-kpi,.nm-play .calendar-day,.nm-play tbody tr,.nm-play .client-attire-row,.nm-play .notification-item{animation-delay:calc(var(--i,0)*45ms)!important}
+.nm-play .calendar-day{animation-delay:calc(var(--i,0)*14ms)!important}
+/* Ikon menu bergoyang saat dipilih */
+@keyframes nmIkon{30%{transform:rotate(-18deg) scale(1.35)}65%{transform:rotate(12deg) scale(1.15)}}
+#muaTabs .nav-link.active i{display:inline-block;animation:nmIkon .6s ease}
+}
+/* Pembayaran: tanpa animasi */
+#pembayaran-pane,#pembayaran-pane .card,#pembayaran-tab i{animation:none!important;transition:none!important}
+</style>
+<script id="nm-animasi-menu-js">
+(function(){
+  let timer;
+  function mainkan(pane){
+    if(!pane) return;
+    clearTimeout(timer);
+    document.querySelectorAll('.nm-play').forEach(p=>p.classList.remove('nm-play'));
+    ['.dashboard-kpi','.notification-item','.calendar-day','tbody tr','.client-attire-row'].forEach(s=>
+      pane.querySelectorAll(s).forEach((el,i)=>el.style.setProperty('--i',Math.min(i,s==='.calendar-day'?41:12))));
+    void pane.offsetWidth;
+    pane.classList.add('nm-play');
+    timer=setTimeout(()=>pane.classList.remove('nm-play'),1600);
+  }
+  document.addEventListener('DOMContentLoaded',()=>{
+    document.getElementById('muaTabs').addEventListener('shown.bs.tab',e=>
+      mainkan(document.querySelector(e.target.getAttribute('data-bs-target'))));
+    mainkan(document.getElementById('dashboard-pane'));
+  });
+})();
+</script>
+
 
 </body>
 </html>
