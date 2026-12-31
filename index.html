@@ -4618,6 +4618,49 @@ function prosesBagikanWAKlien() {
                     if(missing.length)add(`data-${id}`,'data','attention','Data acara belum lengkap',`${name}: lengkapi ${missing.join(', ')}.`,k,'edit',days);
                 }
             });
+// Deteksi anggota tim makeup yang ditugaskan ke >= 2 klien pada tanggal yang sama
+            const teamDateMap = new Map();
+            clients.forEach(k => {
+                const dateObj = parseLocalDate(k.Tanggal_Acara);
+                const days = notificationDaysUntil(k.Tanggal_Acara);
+                if (!dateObj || days === null || days < 0) return;
+                const iso = isoLocalDate(dateObj);
+                const teamNames = [...new Set(
+                    String(k.Tim_Ditugaskan || '')
+                        .split(',')
+                        .map(x => x.trim())
+                        .filter(Boolean)
+                )];
+                teamNames.forEach(memberName => {
+                    const key = `${iso}__${memberName.toLowerCase()}`;
+                    if (!teamDateMap.has(key)) {
+                        teamDateMap.set(key, { iso, dateObj, days, memberName, clients: [] });
+                    }
+                    teamDateMap.get(key).clients.push(k);
+                });
+            });
+
+            teamDateMap.forEach((entry, key) => {
+                if (entry.clients.length < 2) return;
+                const dateLabel = entry.dateObj.toLocaleDateString('id-ID', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric'
+                });
+                const clientNames = entry.clients
+                    .map(c => String(c.Nama || 'Klien'))
+                    .join(', ');
+                add(
+                    `team-double-${key}`,
+                    'coordination',
+                    'high',
+                    `Tim makeup bertugas ganda (${entry.clients.length} klien)`,
+                    `${entry.memberName} ditugaskan ke ${entry.clients.length} klien pada ${dateLabel}: ${clientNames}.`,
+                    entry.clients[0],
+                    'team-list',
+                    entry.days
+                );
+            });
             const priority={high:0,attention:1,info:2};
             return items.sort((a,b)=>priority[a.severity]-priority[b.severity]||a.days-b.days||a.clientName.localeCompare(b.clientName,'id'));
         }
